@@ -6,7 +6,7 @@
     "lang": "rust"
   },
   "target": {
-    "path": "src/commonMain/kotlin/ai/solace/tui/anstyle",
+    "path": "src/common/commonMain/kotlin/ai/solace/tui/anstyle",
     "lang": "kotlin"
   },
   "checks": {
