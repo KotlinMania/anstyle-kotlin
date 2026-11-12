@@ -21,7 +21,7 @@ class Style(
     effects: Effects = Effects.PLAIN,
 ) : Displayable,
     Comparable<Style> {
-    private var effects: Effects = Effects(effects.bits)
+    private val effects: Effects = Effects(effects.bits)
 
     fun copy(
         fg: Color? = this.fg,
