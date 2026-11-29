@@ -9,7 +9,7 @@ From the producer root, after staging the three publications:
   -PproducerVersion=0.1.6 -PproducerRepository="$PWD/build/staging-deploy" \
   --no-daemon --max-workers=2 --no-configuration-cache --console=plain \
   -Pkotlin.compiler.execution.strategy=in-process
-python3 verification/verify_consumer.py --fixture verification/consumer \
+./verification/verify_consumer.sh --fixture verification/consumer \
   --repository build/staging-deploy --version 0.1.6 \
   --receipt build/reports/verification/consumer.json
 ```
