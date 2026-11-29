@@ -3,6 +3,8 @@ package ai.solace.tui.anstyle.parse
 import ai.solace.tui.anstyle.parse.state.Action
 import ai.solace.tui.anstyle.parse.state.State
 import ai.solace.tui.anstyle.parse.state.stateChange
+import io.github.kotlinmania.rustlang.core.num.saturatingAdd
+import io.github.kotlinmania.rustlang.core.num.saturatingMul
 
 /**
  * Parser for implementing virtual terminal emulators.
@@ -253,8 +255,8 @@ class Parser<C : CharAccumulator>(
                     else -> {
                         // Continue collecting bytes into param
                         val digit = (byte - '0'.code.toUByte()).toUShort()
-                        param = minOf((param.toUInt() * 10u), UShort.MAX_VALUE.toUInt()).toUShort()
-                        param = minOf((param.toUInt() + digit.toUInt()), UShort.MAX_VALUE.toUInt()).toUShort()
+                        param = param.saturatingMul(10u)
+                        param = param.saturatingAdd(digit)
                     }
                 }
             }

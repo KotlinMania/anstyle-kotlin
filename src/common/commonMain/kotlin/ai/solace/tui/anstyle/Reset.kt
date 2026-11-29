@@ -2,12 +2,12 @@
 package ai.solace.tui.anstyle
 
 /**
- * Interface mirroring Rust's core::fmt::Display trait.
- * Types implementing this can be formatted into an Appendable.
+ * Interface mirroring Rust's Display trait.
+ * Types implementing this can be formatted into an [Appendable].
  */
 interface Displayable {
     /**
-     * Formats this value into the given Appendable.
+     * Formats this value into the given [Appendable].
      */
     fun formatTo(appendable: Appendable): Appendable
 }
@@ -16,6 +16,8 @@ interface Displayable {
  * Reset terminal formatting
  */
 object Reset : Displayable, Comparable<Reset> {
+    fun clone(): Reset = this
+
     /**
      * Render the ANSI code
      *
@@ -24,6 +26,12 @@ object Reset : Displayable, Comparable<Reset> {
     fun render(): Displayable = this
 
     fun fmt(appendable: Appendable): Appendable = formatTo(appendable)
+
+    fun fmtDebug(out: StringBuilder) {
+        out.append("Reset")
+    }
+
+    fun debugString(): String = buildString { fmtDebug(this) }
 
     override fun formatTo(appendable: Appendable): Appendable = appendable.append(RESET)
 

@@ -1,4 +1,3 @@
-// port-lint: source macros.rs
 package ai.solace.tui.anstyle
 
 /**

@@ -1,4 +1,6 @@
 // port-lint: tests tests/testsuite.rs
+@file:OptIn(ExperimentalUnsignedTypes::class)
+
 package ai.solace.tui.anstyle.parse
 
 import kotlin.test.Test

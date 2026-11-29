@@ -34,4 +34,28 @@ struct AnstyleExportTests {
         #expect(style.isPlain())
         #expect(style.toString().isEmpty)
     }
+
+    @Test func resetAndStyleDebugFormatting() {
+        #expect(Anstyle.Reset.shared.toString() == "\u{1B}[0m")
+        #expect(Anstyle.Reset.shared.debugString() == "Reset")
+
+        let styled = Anstyle.AnsiColor.Red.on(background: Anstyle.AnsiColor.Blue).underline()
+        #expect(styled.renderReset().toString() == "\u{1B}[0m")
+        #expect(
+            styled.debugString()
+                == "Style { fg: Some(Ansi(Red)), bg: Some(Ansi(Blue)), underline: None, effects: Effects(UNDERLINE) }"
+        )
+    }
+
+    @Test func ansi256AndEffectsSetOperations() {
+        let c256 = Anstyle.Ansi256Color.Companion.shared.from(color: .BrightGreen)
+        #expect(c256.index() == 10)
+        #expect(c256.intoAnsi() == .BrightGreen)
+        #expect(c256.renderFg().toString() == "\u{1B}[38;5;10m")
+
+        let combined = Anstyle.Effects.Companion.shared.BOLD.insert(other: Anstyle.Effects.Companion.shared.ITALIC)
+        #expect(combined.contains(other: Anstyle.Effects.Companion.shared.BOLD))
+        #expect(combined.contains(other: Anstyle.Effects.Companion.shared.ITALIC))
+        #expect(combined.toString() == "Effects(BOLD | ITALIC)")
+    }
 }

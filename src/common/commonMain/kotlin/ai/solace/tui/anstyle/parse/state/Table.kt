@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalUnsignedTypes::class)
+
 package ai.solace.tui.anstyle.parse.state
 
 // This file is @generated - converted from crates/anstyle-parse/src/state/table.rs

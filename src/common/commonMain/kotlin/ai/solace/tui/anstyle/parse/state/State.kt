@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalUnsignedTypes::class)
+
 package ai.solace.tui.anstyle.parse.state
 
 /**

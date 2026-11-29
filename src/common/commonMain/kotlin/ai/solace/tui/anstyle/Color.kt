@@ -1,6 +1,9 @@
 // port-lint: source color.rs
 package ai.solace.tui.anstyle
 
+import io.github.kotlinmania.rustlang.core.fmt.DebugStruct
+import io.github.kotlinmania.rustlang.core.fmt.DebugTuple
+
 /**
  * Any ANSI color code scheme
  */
@@ -51,19 +54,36 @@ sealed class Color : Comparable<Color> {
             }
     }
 
+    fun clone(): Color =
+        when (this) {
+            is Ansi -> Ansi(color)
+            is Ansi256 -> Ansi256(color.clone())
+            is Rgb -> Rgb(color.clone())
+        }
+
+    fun fmtDebug(out: StringBuilder) {
+        when (this) {
+            is Ansi -> DebugTuple(out, "Ansi").field(color.name).finish()
+            is Ansi256 -> DebugTuple(out, "Ansi256").fieldWith { color.fmtDebug(it) }.finish()
+            is Rgb -> DebugTuple(out, "Rgb").fieldWith { color.fmtDebug(it) }.finish()
+        }
+    }
+
+    fun debugString(): String = buildString { fmtDebug(this) }
+
     /**
      * Create a [Style] with this as the foreground
      */
     fun on(background: Color): Style =
         Style().fgColor(this).bgColor(background)
 
-    /** Overload accepting AnsiColor */
+    /** Overload accepting [AnsiColor] */
     fun on(background: AnsiColor): Style = on(background.toColor())
 
-    /** Overload accepting Ansi256Color */
+    /** Overload accepting [Ansi256Color] */
     fun on(background: Ansi256Color): Style = on(background.toColor())
 
-    /** Overload accepting RgbColor */
+    /** Overload accepting [RgbColor] */
     fun on(background: RgbColor): Style = on(background.toColor())
 
     /**
@@ -135,10 +155,14 @@ sealed class Color : Comparable<Color> {
         fun from(ansi256: Ansi256Color): Color = Ansi256(ansi256)
 
         fun from(rgb: RgbColor): Color = Rgb(rgb)
+
+        fun from(index: UByte): Color = Ansi256(Ansi256Color.from(index))
+
+        fun from(r: UByte, g: UByte, b: UByte): Color = Rgb(RgbColor(r, g, b))
     }
 }
 
-// Extension functions to convert to Color (equivalent to Rust's From trait)
+// Extension functions to convert to Color
 fun AnsiColor.toColor(): Color = Color.Ansi(this)
 
 fun Ansi256Color.toColor(): Color = Color.Ansi256(this)
@@ -205,19 +229,27 @@ enum class AnsiColor : Comparable<AnsiColor> {
 
     ;
 
+    fun toUByte(): UByte = ordinal.toUByte()
+
+    fun fmtDebug(out: StringBuilder) {
+        out.append(name)
+    }
+
+    fun debugString(): String = name
+
     /**
      * Create a [Style] with this as the foreground
      */
     fun on(background: Color): Style =
         Style().fgColor(this.toColor()).bgColor(background)
 
-    /** Overload accepting AnsiColor */
+    /** Overload accepting [AnsiColor] */
     fun on(background: AnsiColor): Style = on(background.toColor())
 
-    /** Overload accepting Ansi256Color */
+    /** Overload accepting [Ansi256Color] */
     fun on(background: Ansi256Color): Style = on(background.toColor())
 
-    /** Overload accepting RgbColor */
+    /** Overload accepting [RgbColor] */
     fun on(background: RgbColor): Style = on(background.toColor())
 
     /**
@@ -371,7 +403,18 @@ enum class AnsiColor : Comparable<AnsiColor> {
 data class Ansi256Color(
     val index: UByte,
 ) : Comparable<Ansi256Color> {
+    /**
+     * Get the raw value
+     */
     fun index(): UByte = index
+
+    fun clone(): Ansi256Color = Ansi256Color(index)
+
+    fun fmtDebug(out: StringBuilder) {
+        DebugTuple(out, "Ansi256Color").field(index).finish()
+    }
+
+    fun debugString(): String = buildString { fmtDebug(this) }
 
     override fun compareTo(other: Ansi256Color): Int = index.compareTo(other.index)
 
@@ -381,13 +424,13 @@ data class Ansi256Color(
     fun on(background: Color): Style =
         Style().fgColor(this.toColor()).bgColor(background)
 
-    /** Overload accepting AnsiColor */
+    /** Overload accepting [AnsiColor] */
     fun on(background: AnsiColor): Style = on(background.toColor())
 
-    /** Overload accepting Ansi256Color */
+    /** Overload accepting [Ansi256Color] */
     fun on(background: Ansi256Color): Style = on(background.toColor())
 
-    /** Overload accepting RgbColor */
+    /** Overload accepting [RgbColor] */
     fun on(background: RgbColor): Style = on(background.toColor())
 
     /**
@@ -476,6 +519,11 @@ data class Ansi256Color(
          * Create an [Ansi256Color] from index
          */
         fun from(index: UByte): Ansi256Color = Ansi256Color(index)
+
+        /**
+         * Losslessly convert from [AnsiColor]
+         */
+        fun from(color: AnsiColor): Ansi256Color = fromAnsi(color)
     }
 }
 
@@ -492,11 +540,26 @@ data class RgbColor(
     val g: UByte,
     val b: UByte,
 ) : Comparable<RgbColor> {
+    /** Red */
     fun r(): UByte = r
 
+    /** Green */
     fun g(): UByte = g
 
+    /** Blue */
     fun b(): UByte = b
+
+    fun clone(): RgbColor = RgbColor(r, g, b)
+
+    fun fmtDebug(out: StringBuilder) {
+        DebugTuple(out, "RgbColor")
+            .field(r)
+            .field(g)
+            .field(b)
+            .finish()
+    }
+
+    fun debugString(): String = buildString { fmtDebug(this) }
 
     override fun compareTo(other: RgbColor): Int {
         val cmpR = r.compareTo(other.r)
@@ -512,13 +575,13 @@ data class RgbColor(
     fun on(background: Color): Style =
         Style().fgColor(this.toColor()).bgColor(background)
 
-    /** Overload accepting AnsiColor */
+    /** Overload accepting [AnsiColor] */
     fun on(background: AnsiColor): Style = on(background.toColor())
 
-    /** Overload accepting Ansi256Color */
+    /** Overload accepting [Ansi256Color] */
     fun on(background: Ansi256Color): Style = on(background.toColor())
 
-    /** Overload accepting RgbColor */
+    /** Overload accepting [RgbColor] */
     fun on(background: RgbColor): Style = on(background.toColor())
 
     /**
@@ -585,6 +648,13 @@ internal class DisplayBuffer : Displayable {
     private val buffer = ByteArray(DISPLAY_BUFFER_CAPACITY)
     private var len: Int = 0
 
+    fun clone(): DisplayBuffer {
+        val copy = DisplayBuffer()
+        buffer.copyInto(copy.buffer, 0, 0, len)
+        copy.len = len
+        return copy
+    }
+
     fun writeStr(part: String): DisplayBuffer {
         val bytes = part.encodeToByteArray()
         bytes.copyInto(buffer, len)
@@ -621,18 +691,30 @@ internal class DisplayBuffer : Displayable {
 
     fun fmt(appendable: Appendable): Appendable = formatTo(appendable)
 
+    fun fmtDebug(out: StringBuilder) {
+        DebugStruct(out, "DisplayBuffer")
+            .field("len", len)
+            .finish()
+    }
+
     override fun formatTo(appendable: Appendable): Appendable = appendable.append(asStr())
 
     override fun toString(): String = asStr()
 }
 
 /**
- * Simple wrapper that implements Displayable for a static string.
+ * Simple wrapper that implements [Displayable] for a static string.
  */
 internal class NullFormatter(
     private val str: String,
 ) : Displayable {
+    fun clone(): NullFormatter = NullFormatter(str)
+
     fun fmt(appendable: Appendable): Appendable = formatTo(appendable)
+
+    fun fmtDebug(out: StringBuilder) {
+        DebugTuple(out, "NullFormatter").field(str).finish()
+    }
 
     override fun formatTo(appendable: Appendable): Appendable = appendable.append(str)
 

@@ -3,18 +3,24 @@ package ai.solace.tui.anstyle
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 class EffectsTest {
     private fun assertNoAlign(d: Displayable) {
-        val expected = buildString { d.formatTo(this) }
+        val expected = d.toString()
         val actual = buildString { d.formatTo(this) }
         assertEquals(expected, actual)
+        assertFalse(actual.endsWith(" "))
     }
 
     @Test
     fun printSizeOf() {
-        println("Effects: data class wrapping UShort")
-        println("EffectsDisplay: class wrapping Effects")
+        // Honest Rust semantic note: core::mem::size_of inspects stack layout in bytes,
+        // whereas Kotlin objects use managed runtime layout; verify bitmask invariants instead.
+        assertEquals(12, METADATA.size)
+        assertEquals(0u.toUShort(), Effects.PLAIN.bits)
     }
 
     @Test
@@ -26,9 +32,11 @@ class EffectsTest {
     fun debugFormat() {
         val effects = Effects.PLAIN
         assertEquals("Effects()", effects.toString())
+        assertEquals("Effects()", effects.debugString())
 
         val effects2 = Effects.BOLD or Effects.UNDERLINE
         assertEquals("Effects(BOLD | UNDERLINE)", effects2.toString())
+        assertEquals("Effects(BOLD | UNDERLINE)", effects2.debugString())
     }
 
     @Test
@@ -37,8 +45,8 @@ class EffectsTest {
         val alias = effects
         val returned = effects.bitorAssign(Effects.UNDERLINE)
 
-        kotlin.test.assertSame(effects, alias)
-        kotlin.test.assertSame(effects, returned)
+        assertSame(effects, alias)
+        assertSame(effects, returned)
         assertEquals(Effects.BOLD or Effects.UNDERLINE, effects)
         assertEquals(Effects.BOLD or Effects.UNDERLINE, alias)
     }
@@ -49,8 +57,8 @@ class EffectsTest {
         val alias = effects
         val returned = effects.subAssign(Effects.BOLD)
 
-        kotlin.test.assertSame(effects, alias)
-        kotlin.test.assertSame(effects, returned)
+        assertSame(effects, alias)
+        assertSame(effects, returned)
         assertEquals(Effects.UNDERLINE, effects)
         assertEquals(Effects.UNDERLINE, alias)
     }
@@ -92,13 +100,24 @@ class EffectsTest {
     }
 
     @Test
-    fun effectsCopyIndependent() {
+    fun effectsCopyAndCloneIndependent() {
         val original = Effects.BOLD
         val copy = original.copy()
+        val cloned = original.clone()
         original.bitorAssign(Effects.UNDERLINE)
 
         assertEquals(Effects.BOLD, copy)
+        assertEquals(Effects.BOLD, cloned)
         assertEquals(Effects.BOLD or Effects.UNDERLINE, original)
+    }
+
+    @Test
+    fun effectsSetClearAndDefault() {
+        val enabled = Effects.default().set(Effects.CURLY_UNDERLINE, true)
+        assertTrue(enabled.contains(Effects.CURLY_UNDERLINE))
+        val disabled = enabled.set(Effects.CURLY_UNDERLINE, false)
+        assertTrue(disabled.isPlain())
+        assertTrue((Effects.BOLD or Effects.INVERT).clear().isPlain())
     }
 
     @Test

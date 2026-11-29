@@ -5,14 +5,16 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class StyleTest {
     @Test
     fun printSizeOf() {
-        // In Kotlin, data class size depends on target runtime implementation
-        println("Style: data class with 4 fields (3 nullable Color + Effects)")
-        println("StyleDisplay: class wrapping Style")
+        // Honest Rust semantic note: core::mem::size_of inspects stack layout in bytes,
+        // whereas Kotlin objects use managed runtime layout; verify default plain state instead.
+        assertTrue(Style.default().isPlain())
+        assertEquals("", StyleDisplay(Style.default()).toString())
     }
 
     @Test
@@ -47,34 +49,45 @@ class StyleTest {
         val effects = Effects.BOLD
         assertEquals(Style.new().effects(effects), effects.toStyle())
         assertTrue(Style.new().effects(effects).matches(effects))
+        assertTrue(Style.new().effects(effects).eq(effects))
         assertNotEquals(Effects.UNDERLINE or effects, effects)
         assertNotEquals(RgbColor(0u, 0u, 0u).onDefault() or effects, effects.toStyle())
     }
 
     @Test
-    fun styleRenderAndReset() {
+    fun styleRenderAlternateAndReset() {
         val style = Style().bold()
         val rendered = style.render().toString()
-        assertTrue(rendered.isNotEmpty())
-        val reset = style.renderReset().toString()
-        assertEquals(RESET, reset)
+        assertEquals("\u001b[1m", rendered)
+        assertEquals(RESET, style.renderReset().toString())
+        assertEquals("\u001b[1m", buildString { style.fmt(this, alternate = false) })
+        assertEquals(RESET, buildString { style.fmt(this, alternate = true) })
+        assertEquals("\u001b[1m", buildString { style.writeTo(this) })
+        assertEquals(RESET, buildString { style.writeResetTo(this) })
 
         val plain = Style.new()
         assertEquals("", plain.renderReset().toString())
+        assertEquals("", buildString { plain.fmt(this, alternate = true) })
+        assertEquals("", buildString { plain.writeResetTo(this) })
     }
 
     @Test
-    fun styleColors() {
+    fun styleColorsAndDebugStruct() {
         val style =
             Style
                 .new()
                 .fgColor(AnsiColor.Red.toColor())
                 .bgColor(AnsiColor.Blue.toColor())
-                .underlineColor(AnsiColor.Green.toColor())
+                .underlineColor(RgbColor(1u, 2u, 3u).toColor())
+                .bold()
 
         assertEquals(AnsiColor.Red.toColor(), style.getFgColor())
         assertEquals(AnsiColor.Blue.toColor(), style.getBgColor())
-        assertEquals(AnsiColor.Green.toColor(), style.getUnderlineColor())
+        assertEquals(RgbColor(1u, 2u, 3u).toColor(), style.getUnderlineColor())
+        assertEquals(
+            "Style { fg: Some(Ansi(Red)), bg: Some(Ansi(Blue)), underline: Some(Rgb(RgbColor(1, 2, 3))), effects: Effects(BOLD) }",
+            style.debugString(),
+        )
     }
 
     @Test
@@ -83,8 +96,8 @@ class StyleTest {
         val alias = style
         val returned = style.bitorAssign(Effects.BOLD)
 
-        kotlin.test.assertSame(style, alias)
-        kotlin.test.assertSame(style, returned)
+        assertSame(style, alias)
+        assertSame(style, returned)
         assertEquals(Effects.BOLD, style.getEffects())
         assertEquals(Effects.BOLD, alias.getEffects())
     }
@@ -95,8 +108,8 @@ class StyleTest {
         val alias = style
         val returned = style.subAssign(Effects.BOLD)
 
-        kotlin.test.assertSame(style, alias)
-        kotlin.test.assertSame(style, returned)
+        assertSame(style, alias)
+        assertSame(style, returned)
         assertEquals(Effects.UNDERLINE, style.getEffects())
         assertEquals(Effects.UNDERLINE, alias.getEffects())
     }
@@ -126,12 +139,14 @@ class StyleTest {
     }
 
     @Test
-    fun styleCopyDeepCopy() {
+    fun styleCopyAndCloneDeepCopy() {
         val style = Style().bold()
         val copy = style.copy()
+        val cloned = style.clone()
         style.bitorAssign(Effects.UNDERLINE)
 
         assertEquals(Effects.BOLD, copy.getEffects())
+        assertEquals(Effects.BOLD, cloned.getEffects())
         assertEquals(Effects.BOLD or Effects.UNDERLINE, style.getEffects())
     }
 
@@ -154,6 +169,6 @@ class StyleTest {
         s1.bitorAssign(Effects.UNDERLINE)
 
         assertEquals(Effects.BOLD or Effects.UNDERLINE, s2.getEffects())
-        kotlin.test.assertSame(s1, s2)
+        assertSame(s1, s2)
     }
 }

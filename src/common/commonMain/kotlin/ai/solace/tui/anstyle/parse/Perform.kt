@@ -1,5 +1,7 @@
 package ai.solace.tui.anstyle.parse
 
+import io.github.kotlinmania.rustlang.core.mem.drop
+
 /**
  * Performs actions requested by the [Parser].
  *
@@ -13,12 +15,16 @@ interface Perform {
     /**
      * Draw a Unicode scalar value to the screen and update states.
      */
-    fun print(c: Int) {}
+    fun print(c: Int) {
+        drop(c)
+    }
 
     /**
      * Execute a C0 or C1 control function.
      */
-    fun execute(byte: UByte) {}
+    fun execute(byte: UByte) {
+        drop(byte)
+    }
 
     /**
      * Invoked when a final character arrives in first part of device control string.
@@ -31,13 +37,20 @@ interface Perform {
      * The [ignore] flag indicates that more than two intermediates arrived and
      * subsequent characters were ignored.
      */
-    fun hook(params: Params, intermediates: ByteArray, ignore: Boolean, action: UByte) {}
+    fun hook(params: Params, intermediates: ByteArray, ignore: Boolean, action: UByte) {
+        drop(params)
+        drop(intermediates)
+        drop(ignore)
+        drop(action)
+    }
 
     /**
      * Pass bytes as part of a device control string to the handle chosen in [hook].
      * C0 controls will also be passed to the handler.
      */
-    fun put(byte: UByte) {}
+    fun put(byte: UByte) {
+        drop(byte)
+    }
 
     /**
      * Called when a device control string is terminated.
@@ -49,7 +62,10 @@ interface Perform {
     /**
      * Dispatch an operating system command.
      */
-    fun oscDispatch(params: Array<ByteArray>, bellTerminated: Boolean) {}
+    fun oscDispatch(params: Array<ByteArray>, bellTerminated: Boolean) {
+        drop(params)
+        drop(bellTerminated)
+    }
 
     /**
      * A final character has arrived for a CSI sequence.
@@ -58,7 +74,12 @@ interface Perform {
      * or the number of parameters exceeded the maximum supported length,
      * and subsequent characters were ignored.
      */
-    fun csiDispatch(params: Params, intermediates: ByteArray, ignore: Boolean, action: UByte) {}
+    fun csiDispatch(params: Params, intermediates: ByteArray, ignore: Boolean, action: UByte) {
+        drop(params)
+        drop(intermediates)
+        drop(ignore)
+        drop(action)
+    }
 
     /**
      * The final character of an escape sequence has arrived.
@@ -66,5 +87,9 @@ interface Perform {
      * The [ignore] flag indicates that more than two intermediates arrived and
      * subsequent characters were ignored.
      */
-    fun escDispatch(intermediates: ByteArray, ignore: Boolean, byte: UByte) {}
+    fun escDispatch(intermediates: ByteArray, ignore: Boolean, byte: UByte) {
+        drop(intermediates)
+        drop(ignore)
+        drop(byte)
+    }
 }
