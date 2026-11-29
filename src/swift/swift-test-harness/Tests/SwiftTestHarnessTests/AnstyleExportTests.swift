@@ -62,9 +62,12 @@ struct AnstyleExportTests {
     }
 
     @Test func stateTransitionAndLossyConversion() {
-        let transition = Anstyle.parse.state.stateChange(state: .Ground, byte: 0x1B)
-        #expect(transition.state == .Escape)
-        #expect(transition.action == .Clear)
+        let escTransition = Anstyle.parse.state.stateChange(state: .Ground, byte: 0x1B)
+        #expect(escTransition.state == .Escape)
+        #expect(escTransition.action == .Nop)
+
+        let printTransition = Anstyle.parse.state.stateChange(state: .Ground, byte: 0x41)
+        #expect(printTransition.action == .Print)
 
         let pureRed = Anstyle.RgbColor.Companion.shared.from(r: 255, g: 0, b: 0)
         #expect(Anstyle.lossy.rgbToXterm(color: pureRed).index == 196)
