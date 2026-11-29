@@ -10,6 +10,11 @@ interface Displayable {
      * Formats this value into the given [Appendable].
      */
     fun formatTo(appendable: Appendable): Appendable
+
+    /**
+     * Renders this formatted value into a [String].
+     */
+    fun renderString(): String = buildString { formatTo(this) }
 }
 
 /**

@@ -83,16 +83,24 @@ enum class Action(
 }
 
 /**
- * Unpack a byte into a State and Action.
+ * Unpacked parser state transition pairing the next [State] with its [Action].
+ */
+data class StateTransition(
+    val state: State,
+    val action: Action,
+)
+
+/**
+ * Unpack a byte into a [StateTransition].
  *
  * The state is stored in the bottom 4 bits, the action in the top 4 bits.
  */
-fun unpack(delta: UByte): Pair<State, Action> {
+fun unpack(delta: UByte): StateTransition {
     val stateValue = (delta.toInt() and 0x0f).toUByte()
     val actionValue = (delta.toInt() shr 4).toUByte()
     val state = State.fromByte(stateValue) ?: State.Ground
     val action = Action.fromByte(actionValue) ?: Action.Nop
-    return Pair(state, action)
+    return StateTransition(state, action)
 }
 
 /**
@@ -113,7 +121,7 @@ fun pack(state: State, action: Action): UByte =
  *
  * Note: When [State.Anywhere] is returned, revert back to the prior state.
  */
-fun stateChange(state: State, byte: UByte): Pair<State, Action> {
+fun stateChange(state: State, byte: UByte): StateTransition {
     // Handle state changes in the anywhere state before evaluating changes
     // for current state.
     var change = stateChangeInternal(State.Anywhere, byte)

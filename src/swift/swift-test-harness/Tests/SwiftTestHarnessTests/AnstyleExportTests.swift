@@ -40,7 +40,7 @@ struct AnstyleExportTests {
         #expect(Anstyle.Reset.shared.debugString() == "Reset")
 
         let styled = Anstyle.AnsiColor.Red.on(background: Anstyle.AnsiColor.Blue).underline()
-        #expect(styled.renderReset().toString() == "\u{1B}[0m")
+        #expect(styled.renderReset().renderString() == "\u{1B}[0m")
         #expect(
             styled.debugString()
                 == "Style { fg: Some(Ansi(Red)), bg: Some(Ansi(Blue)), underline: None, effects: Effects(UNDERLINE) }"
@@ -52,11 +52,21 @@ struct AnstyleExportTests {
         #expect(c256.index == 10)
         #expect(Anstyle.index(c256) == 10)
         #expect(c256.intoAnsi() == .BrightGreen)
-        #expect(c256.renderFg().toString() == "\u{1B}[38;5;10m")
+        #expect(c256.renderFg().renderString() == "\u{1B}[38;5;10m")
 
         let combined = Anstyle.Effects.Companion.shared.BOLD.insert(other: Anstyle.Effects.Companion.shared.ITALIC)
         #expect(combined.contains(other: Anstyle.Effects.Companion.shared.BOLD))
         #expect(combined.contains(other: Anstyle.Effects.Companion.shared.ITALIC))
+        #expect(combined.render().renderString() == "\u{1B}[1m\u{1B}[3m")
         #expect(combined.toString() == "Effects(BOLD | ITALIC)")
+    }
+
+    @Test func stateTransitionAndLossyConversion() {
+        let transition = Anstyle.parse.state.stateChange(state: .Ground, byte: 0x1B)
+        #expect(transition.state == .Escape)
+        #expect(transition.action == .Clear)
+
+        let pureRed = Anstyle.RgbColor.Companion.shared.from(r: 255, g: 0, b: 0)
+        #expect(Anstyle.lossy.rgbToXterm(color: pureRed).index == 196)
     }
 }
