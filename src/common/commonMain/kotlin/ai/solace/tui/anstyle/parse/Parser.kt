@@ -121,9 +121,9 @@ class Parser<C : CharAccumulator>(
      */
     private fun <P : Perform> oscDispatch(performer: P, byte: UByte) {
         val slices =
-            Array(oscNumParams) { i ->
+            List(oscNumParams) { i ->
                 val (start, end) = oscParams[i]
-                oscRaw.subList(start, end).map { it.toByte() }.toByteArray()
+                ByteArray(end - start) { j -> oscRaw[start + j].toByte() }
             }
         performer.oscDispatch(slices, byte == 0x07.toUByte())
     }

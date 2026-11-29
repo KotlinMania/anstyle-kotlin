@@ -62,7 +62,7 @@ interface Perform {
     /**
      * Dispatch an operating system command.
      */
-    fun oscDispatch(params: Array<ByteArray>, bellTerminated: Boolean) {
+    fun oscDispatch(params: List<ByteArray>, bellTerminated: Boolean) {
         drop(params)
         drop(bellTerminated)
     }

@@ -113,8 +113,8 @@ class Dispatcher : Perform {
         dispatched.add(Sequence.Print(c))
     }
 
-    override fun oscDispatch(params: Array<ByteArray>, bellTerminated: Boolean) {
-        dispatched.add(Sequence.Osc(params.toList(), bellTerminated))
+    override fun oscDispatch(params: List<ByteArray>, bellTerminated: Boolean) {
+        dispatched.add(Sequence.Osc(params, bellTerminated))
     }
 
     override fun csiDispatch(params: Params, intermediates: ByteArray, ignore: Boolean, action: UByte) {
