@@ -403,11 +403,6 @@ enum class AnsiColor : Comparable<AnsiColor> {
 data class Ansi256Color(
     val index: UByte,
 ) : Comparable<Ansi256Color> {
-    /**
-     * Get the raw value
-     */
-    fun index(): UByte = index
-
     fun clone(): Ansi256Color = Ansi256Color(index)
 
     fun fmtDebug(out: StringBuilder) {
@@ -527,6 +522,9 @@ data class Ansi256Color(
     }
 }
 
+/** Get the raw 256-color palette index. */
+fun Ansi256Color.index(): UByte = index
+
 // Extension function for UByte to Ansi256Color conversion
 fun UByte.toAnsi256Color(): Ansi256Color = Ansi256Color(this)
 
@@ -540,15 +538,6 @@ data class RgbColor(
     val g: UByte,
     val b: UByte,
 ) : Comparable<RgbColor> {
-    /** Red */
-    fun r(): UByte = r
-
-    /** Green */
-    fun g(): UByte = g
-
-    /** Blue */
-    fun b(): UByte = b
-
     fun clone(): RgbColor = RgbColor(r, g, b)
 
     fun fmtDebug(out: StringBuilder) {
@@ -634,6 +623,15 @@ data class RgbColor(
         fun from(r: UByte, g: UByte, b: UByte): RgbColor = RgbColor(r, g, b)
     }
 }
+
+/** Red channel accessor. */
+fun RgbColor.r(): UByte = r
+
+/** Green channel accessor. */
+fun RgbColor.g(): UByte = g
+
+/** Blue channel accessor. */
+fun RgbColor.b(): UByte = b
 
 // Extension function for Triple to RgbColor conversion
 fun Triple<UByte, UByte, UByte>.toRgbColor(): RgbColor = RgbColor(first, second, third)

@@ -49,7 +49,8 @@ struct AnstyleExportTests {
 
     @Test func ansi256AndEffectsSetOperations() {
         let c256 = Anstyle.Ansi256Color.Companion.shared.from(color: .BrightGreen)
-        #expect(c256.index() == 10)
+        #expect(c256.index == 10)
+        #expect(Anstyle.index(c256) == 10)
         #expect(c256.intoAnsi() == .BrightGreen)
         #expect(c256.renderFg().toString() == "\u{1B}[38;5;10m")
 
