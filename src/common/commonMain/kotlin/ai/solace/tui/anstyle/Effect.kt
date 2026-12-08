@@ -31,6 +31,15 @@ public open class Effects(
 
     public open fun clone(): Effects = Effects(value)
 
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is Effects) return false
+        if (this.value != other.value) return false
+        return true
+    }
+
+    override fun hashCode(): Int = this.value.hashCode()
+
     /**
      * Check if no effects are enabled
      *
@@ -203,9 +212,9 @@ public open class Effects(
      * check(RustAllocString.from("$effects") == "Effects(BOLD | UNDERLINE)")
      * ```
      */
-    public override fun bitorAssign(other: Effects) {
+    public override fun bitorAssign(rhs: Effects) {
         var selfMut = this
-        selfMut = selfMut.insert(other)
+        selfMut = selfMut.insert(rhs)
     }
 
     /**
@@ -219,7 +228,7 @@ public open class Effects(
      * check(RustAllocString.from("$effects") == "Effects(UNDERLINE)")
      * ```
      */
-    public override fun sub(other: Effects): Effects = this.remove(other)
+    public override fun sub(rhs: Effects): Effects = this.remove(rhs)
 
     /**
      * # Examples
@@ -233,9 +242,9 @@ public open class Effects(
      * check(RustAllocString.from("$effects") == "Effects(UNDERLINE)")
      * ```
      */
-    public override fun subAssign(other: Effects) {
+    public override fun subAssign(rhs: Effects) {
         var selfMut = this
-        selfMut = selfMut.remove(other)
+        selfMut = selfMut.remove(rhs)
     }
 
     public override operator fun minus(rhs: Effects): Effects = this.sub(rhs)
@@ -319,6 +328,8 @@ public open class EffectsDisplay(
 
     public open fun clone(): EffectsDisplay = EffectsDisplay(value)
 
+    override fun toString(): String = "EffectsDisplay(value=$value)"
+
     public open fun fmt(f: StringBuilder): Result<Unit, io.github.kotlinmania.rustlang.core.fmt.Error> {
         for (index in this.value.indexIter()) {
             f.append(METADATA[index].escape)
@@ -349,6 +360,22 @@ public open class EffectIter(
 
     public open fun clone(): EffectIter = EffectIter(index, effects)
 
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is EffectIter) return false
+        if (this.index != other.index) return false
+        if (this.effects != other.effects) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = this.index.hashCode()
+        result = 31 * result + this.effects.hashCode()
+        return result
+    }
+
+    override fun toString(): String = "EffectIter(index=$index, effects=$effects)"
+
     public open fun next(): Effects? {
         while (this.index < METADATA.size) {
             val index = this.index
@@ -378,6 +405,22 @@ public open class EffectIndexIter(
     }
 
     public open fun clone(): EffectIndexIter = EffectIndexIter(index, effects)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is EffectIndexIter) return false
+        if (this.index != other.index) return false
+        if (this.effects != other.effects) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = this.index.hashCode()
+        result = 31 * result + this.effects.hashCode()
+        return result
+    }
+
+    override fun toString(): String = "EffectIndexIter(index=$index, effects=$effects)"
 
     public open fun next(): Int? {
         while (this.index < METADATA.size) {

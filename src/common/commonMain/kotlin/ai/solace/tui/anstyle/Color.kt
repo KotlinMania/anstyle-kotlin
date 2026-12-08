@@ -441,6 +441,17 @@ public open class Ansi256Color(
 
     public open fun clone(): Ansi256Color = Ansi256Color(value)
 
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is Ansi256Color) return false
+        if (this.value != other.value) return false
+        return true
+    }
+
+    override fun hashCode(): Int = this.value.hashCode()
+
+    override fun toString(): String = "Ansi256Color(value=$value)"
+
     /**
      * Create a [`Style`][Style] with this as the foreground
      */
@@ -556,6 +567,24 @@ public open class RgbColor(
 ) {
     public open fun clone(): RgbColor = RgbColor(field0, field1, field2)
 
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is RgbColor) return false
+        if (this.field0 != other.field0) return false
+        if (this.field1 != other.field1) return false
+        if (this.field2 != other.field2) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = this.field0.hashCode()
+        result = 31 * result + this.field1.hashCode()
+        result = 31 * result + this.field2.hashCode()
+        return result
+    }
+
+    override fun toString(): String = "RgbColor(field0=$field0, field1=$field1, field2=$field2)"
+
     /**
      * Create a [`Style`][Style] with this as the foreground
      */
@@ -613,6 +642,8 @@ public open class DisplayBuffer(
 ) {
     public open fun clone(): DisplayBuffer = DisplayBuffer(buffer, len)
 
+    override fun toString(): String = "DisplayBuffer(buffer=$buffer, len=$len)"
+
     public open fun writeStr(part: String): DisplayBuffer {
         for ((i, b) in (part.encodeToByteArray().map { it.toUByte() }).mapIndexed { index, item -> Pair(index, item) }) {
             this.buffer[this.len + i] = b
@@ -665,6 +696,8 @@ public open class NullFormatter(
         }
 
     public open fun clone(): NullFormatter = NullFormatter(value)
+
+    override fun toString(): String = "NullFormatter(value=$value)"
 
     public open fun fmt(f: StringBuilder): Result<Unit, io.github.kotlinmania.rustlang.core.fmt.Error> = run { f.append(this.value); Result.Ok<Unit, io.github.kotlinmania.rustlang.core.fmt.Error>(Unit) }
 

@@ -35,6 +35,26 @@ public open class Style(
 ) : BitOr<Effects, Style>, BitOrAssign<Effects>, Sub<Effects, Style>, SubAssign<Effects> {
     public open fun clone(): Style = Style(fg, bg, underline, effects)
 
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is Style) return false
+        if (this.fg != other.fg) return false
+        if (this.bg != other.bg) return false
+        if (this.underline != other.underline) return false
+        if (this.effects != other.effects) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = (this.fg?.hashCode() ?: 0)
+        result = 31 * result + (this.bg?.hashCode() ?: 0)
+        result = 31 * result + (this.underline?.hashCode() ?: 0)
+        result = 31 * result + this.effects.hashCode()
+        return result
+    }
+
+    override fun toString(): String = "Style(fg=$fg, bg=$bg, underline=$underline, effects=$effects)"
+
     /**
      * # Core
      */
@@ -371,8 +391,8 @@ public open class Style(
      * style = style or Effects.BOLD.into()
      * ```
      */
-    public override fun bitorAssign(other: Effects) {
-        this.effects = this.effects or other
+    public override fun bitorAssign(rhs: Effects) {
+        this.effects = this.effects or rhs
     }
 
     /**
@@ -385,8 +405,8 @@ public open class Style(
      * val style = Style.new().bold().underline() - Effects.BOLD.into()
      * ```
      */
-    public override fun sub(other: Effects): Style {
-        this.effects -= other
+    public override fun sub(rhs: Effects): Style {
+        this.effects -= rhs
         return this
     }
 
@@ -401,8 +421,8 @@ public open class Style(
      * style -= Effects.BOLD.into()
      * ```
      */
-    public override fun subAssign(other: Effects) {
-        this.effects -= other
+    public override fun subAssign(rhs: Effects) {
+        this.effects -= rhs
     }
 
     /**
@@ -473,6 +493,8 @@ public open class StyleDisplay(
         }
 
     public open fun clone(): StyleDisplay = StyleDisplay(value)
+
+    override fun toString(): String = "StyleDisplay(value=$value)"
 
     public open fun fmt(f: StringBuilder): Result<Unit, Error> = this.value.fmtTo(f)
 
