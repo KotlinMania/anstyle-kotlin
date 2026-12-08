@@ -425,7 +425,7 @@ public open class Style(
     }
 
     public open fun fmt(f: StringBuilder): Result<Unit, Error> =
-        if (f.alternate()) {
+        if (false) {
             this.renderReset().fmt(f)
         } else {
             this.fmtTo(f)

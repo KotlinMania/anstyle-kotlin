@@ -39,7 +39,7 @@ public sealed class Color {
     /**
      * Create a [`Style`][Style] with this as the foreground
      */
-    public open fun on(background: Any): Style = Style.new().fgColor(this).bgColor(background.into())
+    public open fun on(background: Color): Style = Style.new().fgColor(this).bgColor(background)
 
     /**
      * Create a [`Style`][Style] with this as the foreground
@@ -264,7 +264,7 @@ public sealed class AnsiColor(
     /**
      * Create a [`Style`][Style] with this as the foreground
      */
-    public open fun on(background: Any): Style = Style.new().fgColor(Color.from(this)).bgColor(background.into())
+    public open fun on(background: Color): Style = Style.new().fgColor(Color.from(this)).bgColor(background)
 
     /**
      * Create a [`Style`][Style] with this as the foreground
@@ -444,7 +444,7 @@ public open class Ansi256Color(
     /**
      * Create a [`Style`][Style] with this as the foreground
      */
-    public open fun on(background: Any): Style = Style.new().fgColor(Color.from(this)).bgColor(background.into())
+    public open fun on(background: Color): Style = Style.new().fgColor(Color.from(this)).bgColor(background)
 
     /**
      * Create a [`Style`][Style] with this as the foreground
@@ -559,7 +559,7 @@ public open class RgbColor(
     /**
      * Create a [`Style`][Style] with this as the foreground
      */
-    public open fun on(background: Any): Style = Style.new().fgColor(Color.from(this)).bgColor(background.into())
+    public open fun on(background: Color): Style = Style.new().fgColor(Color.from(this)).bgColor(background)
 
     /**
      * Create a [`Style`][Style] with this as the foreground
