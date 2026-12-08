@@ -1,91 +1,59 @@
 // port-lint: source style.rs
 package ai.solace.tui.anstyle
 
-import io.github.kotlinmania.rustlang.core.fmt.DebugStruct
-import io.github.kotlinmania.rustlang.core.fmt.DebugTuple
+import io.github.kotlinmania.rustlang.core.fmt.Error
+import io.github.kotlinmania.rustlang.core.fmt.fmt
+import io.github.kotlinmania.rustlang.core.io.write.Write
+import io.github.kotlinmania.rustlang.core.ops.arith.Sub
+import io.github.kotlinmania.rustlang.core.ops.arith.SubAssign
+import io.github.kotlinmania.rustlang.core.ops.bit.BitOr
+import io.github.kotlinmania.rustlang.core.ops.bit.BitOrAssign
+import io.github.kotlinmania.rustlang.core.result.Result
 
 /**
  * ANSI Text styling
  *
- * You can format a [Style] to render the corresponding ANSI code.
- * Passing `alternate = true` to [fmt] (or calling [renderReset]) renders the ANSI reset code
- * when styling is active, eliding it when plain.
- * Together, this makes it convenient to render styles inline around formatted values.
+ * You can print a `Style` to render the corresponding ANSI code.
+ * Using the alternate flag `#` will render the ANSI reset code, if needed.
+ * Together, this makes it convenient to render styles using inline format arguments.
  *
  * # Examples
  *
  * ```kotlin
- * val style = Style.new().bold()
+ * import anstyle.Style
  *
+ * val style = Style.new().bold()
  * val value = 42
- * val rendered = "${style.render()}$value${style.renderReset()}"
+ * println("$style$value$style")
  * ```
  */
-class Style(
-    private val fg: Color? = null,
-    private val bg: Color? = null,
-    private val underline: Color? = null,
-    effects: Effects = Effects.PLAIN,
-) : Displayable,
-    Comparable<Style> {
-    private val effects: Effects = Effects(effects.bits)
+public open class Style(
+    public var fg: Color?,
+    public var bg: Color?,
+    internal var underline: Color?,
+    internal var effects: Effects,
+) : BitOr<Effects, Style>, BitOrAssign<Effects>, Sub<Effects, Style>, SubAssign<Effects> {
+    public open fun clone(): Style = Style(fg, bg, underline, effects)
 
-    fun clone(): Style = copy()
-
-    fun copy(
-        fg: Color? = this.fg,
-        bg: Color? = this.bg,
-        underline: Color? = this.underline,
-        effects: Effects = this.effects,
-    ): Style = Style(fg = fg, bg = bg, underline = underline, effects = Effects(effects.bits))
-
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is Style) return false
-        return fg == other.fg &&
-            bg == other.bg &&
-            underline == other.underline &&
-            effects == other.effects
-    }
-
-    override fun hashCode(): Int {
-        var result = fg?.hashCode() ?: 0
-        result = 31 * result + (bg?.hashCode() ?: 0)
-        result = 31 * result + (underline?.hashCode() ?: 0)
-        result = 31 * result + effects.hashCode()
-        return result
-    }
-
-    override fun compareTo(other: Style): Int {
-        val fgCmp = compareNullable(fg, other.fg)
-        if (fgCmp != 0) return fgCmp
-        val bgCmp = compareNullable(bg, other.bg)
-        if (bgCmp != 0) return bgCmp
-        val ulCmp = compareNullable(underline, other.underline)
-        if (ulCmp != 0) return ulCmp
-        return effects.compareTo(other.effects)
-    }
-
-    private fun <T : Comparable<T>> compareNullable(a: T?, b: T?): Int =
-        when {
-            a == null && b == null -> 0
-            a == null -> -1
-            b == null -> 1
-            else -> a.compareTo(b)
-        }
-
-    // # Core
-
+    /**
+     * # Core
+     */
     /**
      * Set foreground color
      *
      * # Examples
      *
      * ```kotlin
-     * val style = Style.new().fgColor(AnsiColor.Red.toColor())
+     * import anstyle.AnsiColor
+     * import anstyle.Style
+     *
+     * val style = Style.new().fgColor(AnsiColor.Red.into())
      * ```
      */
-    fun fgColor(fg: Color?): Style = copy(fg = fg)
+    public open fun fgColor(fg: Color?): Style {
+        this.fg = fg
+        return this
+    }
 
     /**
      * Set background color
@@ -93,10 +61,16 @@ class Style(
      * # Examples
      *
      * ```kotlin
-     * val style = Style.new().bgColor(AnsiColor.Red.toColor())
+     * import anstyle.AnsiColor
+     * import anstyle.Style
+     *
+     * val style = Style.new().bgColor(AnsiColor.Red.into())
      * ```
      */
-    fun bgColor(bg: Color?): Style = copy(bg = bg)
+    public open fun bgColor(bg: Color?): Style {
+        this.bg = bg
+        return this
+    }
 
     /**
      * Set underline color
@@ -104,10 +78,16 @@ class Style(
      * # Examples
      *
      * ```kotlin
-     * val style = Style.new().underlineColor(AnsiColor.Red.toColor())
+     * import anstyle.AnsiColor
+     * import anstyle.Style
+     *
+     * val style = Style.new().underlineColor(AnsiColor.Red.into())
      * ```
      */
-    fun underlineColor(underline: Color?): Style = copy(underline = underline)
+    public open fun underlineColor(underline: Color?): Style {
+        this.underline = underline
+        return this
+    }
 
     /**
      * Set text effects
@@ -115,174 +95,121 @@ class Style(
      * # Examples
      *
      * ```kotlin
+     * import anstyle.Effects
+     * import anstyle.Style
+     *
      * val style = Style.new().effects(Effects.BOLD or Effects.UNDERLINE)
      * ```
      */
-    fun effects(effects: Effects): Style = copy(effects = effects)
+    public open fun effects(effects: Effects): Style {
+        this.effects = effects
+        return this
+    }
 
     /**
      * Render the ANSI code
      *
-     * [Style] also implements [Displayable] directly, so calling this method is optional.
+     * `Style` also implements `Display` directly, so calling this method is optional.
      */
-    fun render(): Displayable = StyleDisplay(this.copy())
+    public open fun render(): Any = StyleDisplay(this)
 
-    override fun formatTo(appendable: Appendable): Appendable {
-        effects.render().formatTo(appendable)
-
-        fg?.let { it.renderFg().formatTo(appendable) }
-        bg?.let { it.renderBg().formatTo(appendable) }
-        underline?.let { it.renderUnderline().formatTo(appendable) }
-
-        return appendable
-    }
-
-    fun fmtTo(appendable: Appendable): Appendable = formatTo(appendable)
-
-    fun fmt(appendable: Appendable): Appendable = formatTo(appendable)
-
-    /**
-     * Format this [Style] into [appendable], rendering [renderReset] when [alternate] is `true`
-     * (matching the `#` alternate format flag).
-     */
-    fun fmt(appendable: Appendable, alternate: Boolean): Appendable =
-        if (alternate) {
-            renderReset().formatTo(appendable)
-        } else {
-            formatTo(appendable)
+    public open fun fmtTo(f: StringBuilder): Result<Unit, Error> {
+        when (val tryResult = this.effects.render().fmt(f)) { is Result.Ok -> tryResult.okValue(); is Result.Err -> return Result.Err<Unit, Error>(tryResult.errValue()) }
+        when (val matchVal = this.fg) {
+            null -> {}
+            else -> {
+                val fg = matchVal
+                when (val tryResult = fg.renderFg().fmt(f)) { is Result.Ok -> tryResult.okValue(); is Result.Err -> return Result.Err<Unit, Error>(tryResult.errValue()) }
+            }
         }
-
-    /**
-     * Format the structured Debug representation of this [Style] into [out].
-     */
-    fun fmtDebug(out: StringBuilder) {
-        DebugStruct(out, "Style")
-            .fieldWith("fg") { fmtOptionColorDebug(it, fg) }
-            .fieldWith("bg") { fmtOptionColorDebug(it, bg) }
-            .fieldWith("underline") { fmtOptionColorDebug(it, underline) }
-            .fieldWith("effects") { effects.fmt(it) }
-            .finish()
+        when (val matchVal1 = this.bg) {
+            null -> {}
+            else -> {
+                val bg = matchVal1
+                when (val tryResult = bg.renderBg().fmt(f)) { is Result.Ok -> tryResult.okValue(); is Result.Err -> return Result.Err<Unit, Error>(tryResult.errValue()) }
+            }
+        }
+        when (val matchVal2 = this.underline) {
+            null -> {}
+            else -> {
+                val underline = matchVal2
+                when (val tryResult = underline.renderUnderline().fmt(f)) { is Result.Ok -> tryResult.okValue(); is Result.Err -> return Result.Err<Unit, Error>(tryResult.errValue()) }
+            }
+        }
+        return Result.Ok<Unit, Error>(Unit)
     }
-
-    /**
-     * Return the structured Debug representation of this [Style].
-     */
-    fun debugString(): String = buildString { fmtDebug(this) }
-
-    /**
-     * Combine `this` with [effects] using bitwise OR.
-     *
-     * # Examples
-     *
-     * ```kotlin
-     * val style = Style.new().bitor(Effects.BOLD)
-     * ```
-     */
-    fun bitor(effects: Effects): Style = copy(effects = this.effects.insert(effects))
-
-    /**
-     * Combine [effects] into `this` in place using bitwise OR.
-     *
-     * # Examples
-     *
-     * ```kotlin
-     * val style = Style.new()
-     * style.bitorAssign(Effects.BOLD)
-     * ```
-     */
-    fun bitorAssign(effects: Effects): Style {
-        this.effects.bitorAssign(effects)
-        return this
-    }
-
-    /**
-     * Subtract [effects] from `this`.
-     *
-     * # Examples
-     *
-     * ```kotlin
-     * val style = Style.new().bold().underline().sub(Effects.BOLD)
-     * ```
-     */
-    fun sub(effects: Effects): Style = copy(effects = this.effects.remove(effects))
-
-    /**
-     * Remove [effects] from `this` in place.
-     *
-     * # Examples
-     *
-     * ```kotlin
-     * val style = Style.new().bold().underline()
-     * style.subAssign(Effects.BOLD)
-     * ```
-     */
-    fun subAssign(effects: Effects): Style {
-        this.effects.subAssign(effects)
-        return this
-    }
-
-    /**
-     * Check whether `this` equals a style containing only [other] effects.
-     *
-     * # Examples
-     *
-     * ```kotlin
-     * val effects = Effects.BOLD
-     * check(Style.new().effects(effects).eq(effects))
-     * check(!(RgbColor(0u, 0u, 0u).onDefault() or effects).eq(effects))
-     * ```
-     */
-    fun eq(other: Effects): Boolean = matches(other)
 
     /**
      * Write the ANSI code
      */
-    fun writeTo(appendable: Appendable): Appendable {
-        effects.writeTo(appendable)
-
-        fg?.let { it.writeFgTo(appendable) }
-        bg?.let { it.writeBgTo(appendable) }
-        underline?.let { it.writeUnderlineTo(appendable) }
-
-        return appendable
+    public open fun writeTo(write: Write<*>): Result<Unit, io.github.kotlinmania.rustlang.core.io.error.Error> {
+        when (val tryResult = this.effects.writeTo(write)) { is Result.Ok -> tryResult.okValue(); is Result.Err -> return Result.Err<Unit, io.github.kotlinmania.rustlang.core.io.error.Error>(tryResult.errValue()) }
+        when (val matchVal = this.fg) {
+            null -> {}
+            else -> {
+                val fg = matchVal
+                when (val tryResult = fg.writeFgTo(write)) { is Result.Ok -> tryResult.okValue(); is Result.Err -> return Result.Err<Unit, io.github.kotlinmania.rustlang.core.io.error.Error>(tryResult.errValue()) }
+            }
+        }
+        when (val matchVal1 = this.bg) {
+            null -> {}
+            else -> {
+                val bg = matchVal1
+                when (val tryResult = bg.writeBgTo(write)) { is Result.Ok -> tryResult.okValue(); is Result.Err -> return Result.Err<Unit, io.github.kotlinmania.rustlang.core.io.error.Error>(tryResult.errValue()) }
+            }
+        }
+        when (val matchVal2 = this.underline) {
+            null -> {}
+            else -> {
+                val underline = matchVal2
+                when (val tryResult = underline.writeUnderlineTo(write)) { is Result.Ok -> tryResult.okValue(); is Result.Err -> return Result.Err<Unit, io.github.kotlinmania.rustlang.core.io.error.Error>(tryResult.errValue()) }
+            }
+        }
+        return Result.Ok<Unit, io.github.kotlinmania.rustlang.core.io.error.Error>(Unit)
     }
 
     /**
-     * Renders the relevant [Reset] code
+     * Renders the relevant [`Reset`][Reset] code
      *
-     * Unlike [Reset.render], this will elide the code if there is nothing to reset.
+     * Unlike [`Reset.render`][Reset.render], this will elide the code if there is nothing to reset.
      */
-    fun renderReset(): Displayable =
-        if (this != Style()) {
-            Reset
+    public open fun renderReset(): Any =
+        if (this != Style.new()) {
+            RESET
         } else {
-            EMPTY_DISPLAY
+            ""
         }
 
     /**
-     * Write the relevant [Reset] code
+     * Write the relevant [`Reset`][Reset] code
      *
-     * Unlike [Reset.render], this will elide the code if there is nothing to reset.
+     * Unlike [`Reset.render`][Reset.render], this will elide the code if there is nothing to reset.
      */
-    fun writeResetTo(appendable: Appendable): Appendable {
-        if (this != Style()) {
-            appendable.append(RESET)
+    public open fun writeResetTo(write: Write<*>): Result<Unit, io.github.kotlinmania.rustlang.core.io.error.Error> =
+        if (this != Style.new()) {
+            write.writeAll(RESET.encodeToByteArray().map { it.toUByte() })
+        } else {
+            Result.Ok<Unit, io.github.kotlinmania.rustlang.core.io.error.Error>(Unit)
         }
-        return appendable
-    }
 
-    // # Convenience
-
+    /**
+     * # Convenience
+     */
     /**
      * Apply `bold` effect
      *
      * # Examples
      *
      * ```kotlin
+     * import anstyle.Style
+     *
      * val style = Style.new().bold()
      * ```
      */
-    fun bold(): Style = copy(effects = effects.insert(Effects.BOLD))
+    public open fun bold(): Style {
+        this.effects = this.effects.insert(Effects.BOLD)
+        return this
+    }
 
     /**
      * Apply `dimmed` effect
@@ -290,10 +217,15 @@ class Style(
      * # Examples
      *
      * ```kotlin
+     * import anstyle.Style
+     *
      * val style = Style.new().dimmed()
      * ```
      */
-    fun dimmed(): Style = copy(effects = effects.insert(Effects.DIMMED))
+    public open fun dimmed(): Style {
+        this.effects = this.effects.insert(Effects.DIMMED)
+        return this
+    }
 
     /**
      * Apply `italic` effect
@@ -301,10 +233,15 @@ class Style(
      * # Examples
      *
      * ```kotlin
+     * import anstyle.Style
+     *
      * val style = Style.new().italic()
      * ```
      */
-    fun italic(): Style = copy(effects = effects.insert(Effects.ITALIC))
+    public open fun italic(): Style {
+        this.effects = this.effects.insert(Effects.ITALIC)
+        return this
+    }
 
     /**
      * Apply `underline` effect
@@ -312,10 +249,15 @@ class Style(
      * # Examples
      *
      * ```kotlin
+     * import anstyle.Style
+     *
      * val style = Style.new().underline()
      * ```
      */
-    fun underline(): Style = copy(effects = effects.insert(Effects.UNDERLINE))
+    public open fun underline(): Style {
+        this.effects = this.effects.insert(Effects.UNDERLINE)
+        return this
+    }
 
     /**
      * Apply `blink` effect
@@ -323,10 +265,15 @@ class Style(
      * # Examples
      *
      * ```kotlin
+     * import anstyle.Style
+     *
      * val style = Style.new().blink()
      * ```
      */
-    fun blink(): Style = copy(effects = effects.insert(Effects.BLINK))
+    public open fun blink(): Style {
+        this.effects = this.effects.insert(Effects.BLINK)
+        return this
+    }
 
     /**
      * Apply `invert` effect
@@ -334,10 +281,15 @@ class Style(
      * # Examples
      *
      * ```kotlin
+     * import anstyle.Style
+     *
      * val style = Style.new().invert()
      * ```
      */
-    fun invert(): Style = copy(effects = effects.insert(Effects.INVERT))
+    public open fun invert(): Style {
+        this.effects = this.effects.insert(Effects.INVERT)
+        return this
+    }
 
     /**
      * Apply `hidden` effect
@@ -345,10 +297,15 @@ class Style(
      * # Examples
      *
      * ```kotlin
+     * import anstyle.Style
+     *
      * val style = Style.new().hidden()
      * ```
      */
-    fun hidden(): Style = copy(effects = effects.insert(Effects.HIDDEN))
+    public open fun hidden(): Style {
+        this.effects = this.effects.insert(Effects.HIDDEN)
+        return this
+    }
 
     /**
      * Apply `strikethrough` effect
@@ -356,38 +313,128 @@ class Style(
      * # Examples
      *
      * ```kotlin
+     * import anstyle.Style
+     *
      * val style = Style.new().strikethrough()
      * ```
      */
-    fun strikethrough(): Style = copy(effects = effects.insert(Effects.STRIKETHROUGH))
+    public open fun strikethrough(): Style {
+        this.effects = this.effects.insert(Effects.STRIKETHROUGH)
+        return this
+    }
 
-    // # Reflection
+    /**
+     * # Reflection
+     */
+    /**
+     * Get the foreground color
+     */
+    public open fun getFgColor(): Color? = this.fg
 
-    /** Get the foreground color */
-    fun getFgColor(): Color? = fg
+    /**
+     * Get the background color
+     */
+    public open fun getBgColor(): Color? = this.bg
 
-    /** Get the background color */
-    fun getBgColor(): Color? = bg
+    public open fun getUnderlineColor(): Color? = this.underline
 
-    /** Get the underline color */
-    fun getUnderlineColor(): Color? = underline
-
-    /** Get the effects */
-    fun getEffects(): Effects = Effects(effects.bits)
+    public open fun getEffects(): Effects = this.effects
 
     /**
      * Check if no styling is enabled
      */
-    fun isPlain(): Boolean =
-        fg == null && bg == null && underline == null && effects.isPlain()
+    public open fun isPlain(): Boolean = this.fg == null && this.bg == null && this.underline == null && this.effects.isPlain()
 
-    override fun toString(): String = buildString { formatTo(this) }
+    /**
+     * # Examples
+     *
+     * ```kotlin
+     * import anstyle.Effects
+     * import anstyle.Style
+     *
+     * val style = Style.new() or Effects.BOLD.into()
+     * ```
+     */
+    public override fun bitor(rhs: Effects): Style {
+        this.effects = this.effects or rhs
+        return this
+    }
 
-    companion object {
-        /**
-         * No styling
-         */
-        val PLAIN: Style get() = Style()
+    /**
+     * # Examples
+     *
+     * ```kotlin
+     * import anstyle.Effects
+     * import anstyle.Style
+     *
+     * var style = Style.new()
+     * style = style or Effects.BOLD.into()
+     * ```
+     */
+    public open fun bitorAssign(other: Effects) {
+        this.effects = this.effects or other
+    }
+
+    /**
+     * # Examples
+     *
+     * ```kotlin
+     * import anstyle.Effects
+     * import anstyle.Style
+     *
+     * val style = Style.new().bold().underline() - Effects.BOLD.into()
+     * ```
+     */
+    public override fun sub(other: Effects): Style {
+        this.effects -= other
+        return this
+    }
+
+    /**
+     * # Examples
+     *
+     * ```kotlin
+     * import anstyle.Effects
+     * import anstyle.Style
+     *
+     * var style = Style.new().bold().underline()
+     * style -= Effects.BOLD.into()
+     * ```
+     */
+    public open fun subAssign(other: Effects) {
+        this.effects -= other
+    }
+
+    /**
+     * # Examples
+     *
+     * ```kotlin
+     * import anstyle.Effects
+     * import anstyle.RgbColor
+     * import anstyle.Style
+     *
+     * val effects = Effects.BOLD
+     * check(Style.new().effects(effects) == effects)
+     * check(Effects.UNDERLINE or effects != effects)
+     * check(RgbColor(0, 0, 0).onDefault() or effects != effects)
+     * ```
+     */
+    public open fun eq(other: Effects): Boolean {
+        val other1 = Style.from(other)
+        return this == other1
+    }
+
+    public open fun fmt(f: StringBuilder): Result<Unit, Error> =
+        if (f.alternate()) {
+            this.renderReset().fmt(f)
+        } else {
+            this.fmtTo(f)
+        }
+
+    public open operator fun minus(rhs: Effects): Style = this.sub(rhs)
+
+    public companion object {
+        public fun default(): Style = Style(null, null, null, Effects.default())
 
         /**
          * No effects enabled
@@ -395,78 +442,41 @@ class Style(
          * # Examples
          *
          * ```kotlin
+         * import anstyle.Style
+         *
          * val style = Style.new()
          * ```
          */
-        fun new(): Style = Style()
+        public fun new(): Style = Style(fg = null, bg = null, underline = null, effects = Effects.new())
 
         /**
-         * Default plain [Style]
-         */
-        fun default(): Style = Style()
-
-        /**
-         * Convert [Effects] into a [Style]
-         *
          * # Examples
          *
          * ```kotlin
-         * val style = Style.from(Effects.BOLD)
+         * import anstyle.Effects
+         * import anstyle.Style
+         *
+         * val style: Style = Effects.BOLD.into()
          * ```
          */
-        fun from(effects: Effects): Style = Style(effects = Effects(effects.bits))
+        public fun from(effects: Effects): Style = Style.new().effects(effects)
     }
 }
 
-private val EMPTY_DISPLAY: Displayable = NullFormatter("")
+public open class StyleDisplay(
+    public var value: Style,
+) {
+    public var field0: Style
+        get() = value
+        set(v) {
+            value = v
+        }
 
-private fun fmtOptionColorDebug(out: StringBuilder, color: Color?) {
-    if (color == null) {
-        out.append("None")
-    } else {
-        DebugTuple(out, "Some")
-            .fieldWith { color.fmtDebug(it) }
-            .finish()
+    public open fun clone(): StyleDisplay = StyleDisplay(value)
+
+    public open fun fmt(f: StringBuilder): Result<Unit, Error> = this.value.fmtTo(f)
+
+    public companion object {
+        public fun default(): StyleDisplay = StyleDisplay(Style.default())
     }
-}
-
-/** Convert [Effects] into a [Style]. */
-fun Effects.toStyle(): Style = Style(effects = Effects(this.bits))
-
-/** Combine a [Style] with [Effects] using bitwise OR. */
-infix fun Style.or(effects: Effects): Style = copy(effects = getEffects().insert(effects))
-
-/** Add [Effects] to a [Style]. */
-operator fun Style.plus(effects: Effects): Style = copy(effects = getEffects().insert(effects))
-
-/** Set the foreground [Color] on a [Style]. */
-operator fun Style.plus(color: Color): Style = fgColor(color)
-
-/** Merge two [Style] instances. */
-operator fun Style.plus(other: Style): Style =
-    copy(
-        fg = other.getFgColor() ?: getFgColor(),
-        bg = other.getBgColor() ?: getBgColor(),
-        underline = other.getUnderlineColor() ?: getUnderlineColor(),
-        effects = getEffects().insert(other.getEffects()),
-    )
-
-/** Subtract [Effects] from a [Style]. */
-operator fun Style.minus(effects: Effects): Style = copy(effects = getEffects().remove(effects))
-
-/** Check if [Style] equals a plain style with only [effects]. */
-fun Style.matches(effects: Effects): Boolean = this == effects.toStyle()
-
-internal class StyleDisplay(
-    style: Style,
-) : Displayable {
-    private val style: Style = style.copy()
-
-    fun clone(): StyleDisplay = StyleDisplay(style)
-
-    fun fmt(appendable: Appendable): Appendable = formatTo(appendable)
-
-    override fun formatTo(appendable: Appendable): Appendable = style.formatTo(appendable)
-
-    override fun toString(): String = buildString { formatTo(this) }
 }
