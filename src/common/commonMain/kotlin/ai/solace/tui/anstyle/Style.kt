@@ -371,7 +371,7 @@ public open class Style(
      * style = style or Effects.BOLD.into()
      * ```
      */
-    public open fun bitorAssign(other: Effects) {
+    public override fun bitorAssign(other: Effects) {
         this.effects = this.effects or other
     }
 
@@ -401,7 +401,7 @@ public open class Style(
      * style -= Effects.BOLD.into()
      * ```
      */
-    public open fun subAssign(other: Effects) {
+    public override fun subAssign(other: Effects) {
         this.effects -= other
     }
 
@@ -431,7 +431,7 @@ public open class Style(
             this.fmtTo(f)
         }
 
-    public open operator fun minus(rhs: Effects): Style = this.sub(rhs)
+    public override operator fun minus(rhs: Effects): Style = this.sub(rhs)
 
     public companion object {
         public fun default(): Style = Style(null, null, null, Effects.default())

@@ -203,7 +203,7 @@ public open class Effects(
      * check(RustAllocString.from("$effects") == "Effects(BOLD | UNDERLINE)")
      * ```
      */
-    public open fun bitorAssign(other: Effects) {
+    public override fun bitorAssign(other: Effects) {
         var selfMut = this
         selfMut = selfMut.insert(other)
     }
@@ -233,12 +233,12 @@ public open class Effects(
      * check(RustAllocString.from("$effects") == "Effects(UNDERLINE)")
      * ```
      */
-    public open fun subAssign(other: Effects) {
+    public override fun subAssign(other: Effects) {
         var selfMut = this
         selfMut = selfMut.remove(other)
     }
 
-    public open operator fun minus(rhs: Effects): Effects = this.sub(rhs)
+    public override operator fun minus(rhs: Effects): Effects = this.sub(rhs)
 
     public companion object {
         public fun default(): Effects = Effects(0u)
