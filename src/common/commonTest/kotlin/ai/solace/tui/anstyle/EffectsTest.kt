@@ -79,7 +79,13 @@ class EffectsTest {
         assertTrue(enabled.contains(Effects.CURLY_UNDERLINE))
         val disabled = enabled.set(Effects.CURLY_UNDERLINE, false)
         assertTrue(disabled.isPlain())
-        assertTrue(Effects.new().insert(Effects.BOLD).insert(Effects.INVERT).clear().isPlain())
+        val cleared =
+            Effects
+                .new()
+                .insert(Effects.BOLD)
+                .insert(Effects.INVERT)
+                .clear()
+        assertTrue(cleared.isPlain())
     }
 
     @Test
