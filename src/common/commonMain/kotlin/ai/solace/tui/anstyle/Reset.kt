@@ -2,7 +2,6 @@
 package ai.solace.tui.anstyle
 
 import io.github.kotlinmania.rustlang.core.fmt.Error
-import io.github.kotlinmania.rustlang.core.fmt.fmt
 import io.github.kotlinmania.rustlang.core.result.Result
 
 /**
