@@ -23,9 +23,9 @@ import io.github.kotlinmania.rustlang.core.result.Result
 public open class Effects(
     public var value: UShort,
 ) : BitOr<Effects, Effects>,
-        BitOrAssign<Effects>,
-        Sub<Effects, Effects>,
-        SubAssign<Effects> {
+    BitOrAssign<Effects>,
+    Sub<Effects, Effects>,
+    SubAssign<Effects> {
     public var field0: UShort
         get() = value
         set(v) {
@@ -160,7 +160,10 @@ public open class Effects(
 
     public open fun writeTo(write: Write<*>): Result<Unit, Error> {
         for (index in this.indexIter()) {
-            when (val tryResult = write.writeAll((METADATA[index].escape).encodeToByteArray().map { it.toUByte() })) { is Result.Ok -> tryResult.okValue(); is Result.Err -> return Result.Err<Unit, Error>(tryResult.errValue()) }
+            when (val tryResult = write.writeAll((METADATA[index].escape).encodeToByteArray().map { it.toUByte() })) {
+                is Result.Ok -> tryResult.okValue()
+                is Result.Err -> return Result.Err<Unit, Error>(tryResult.errValue())
+            }
         }
         return Result.Ok<Unit, Error>(Unit)
     }
@@ -366,14 +369,15 @@ public open class EffectIter(
     public var index: Int,
     public var effects: Effects,
 ) : Iterable<Effects> {
-    override fun iterator(): Iterator<Effects> = object : AbstractIterator<Effects>() {
-        override fun computeNext() {
-            when (val v = this@EffectIter.next()) {
-                null -> done()
-                else -> setNext(v)
+    override fun iterator(): Iterator<Effects> =
+        object : AbstractIterator<Effects>() {
+            override fun computeNext() {
+                when (val v = this@EffectIter.next()) {
+                    null -> done()
+                    else -> setNext(v)
+                }
             }
         }
-    }
 
     public open fun clone(): EffectIter = EffectIter(index, effects)
 
@@ -412,14 +416,15 @@ public open class EffectIndexIter(
     public var index: Int,
     public var effects: Effects,
 ) : Iterable<Int> {
-    override fun iterator(): Iterator<Int> = object : AbstractIterator<Int>() {
-        override fun computeNext() {
-            when (val v = this@EffectIndexIter.next()) {
-                null -> done()
-                else -> setNext(v)
+    override fun iterator(): Iterator<Int> =
+        object : AbstractIterator<Int>() {
+            override fun computeNext() {
+                when (val v = this@EffectIndexIter.next()) {
+                    null -> done()
+                    else -> setNext(v)
+                }
             }
         }
-    }
 
     public open fun clone(): EffectIndexIter = EffectIndexIter(index, effects)
 

@@ -33,9 +33,9 @@ public open class Style(
     internal var underline: Color?,
     internal var effects: Effects,
 ) : BitOr<Effects, Style>,
-        BitOrAssign<Effects>,
-        Sub<Effects, Style>,
-        SubAssign<Effects> {
+    BitOrAssign<Effects>,
+    Sub<Effects, Style>,
+    SubAssign<Effects> {
     public open fun clone(): Style = Style(fg, bg, underline, effects)
 
     override fun equals(other: Any?): Boolean {
@@ -135,26 +135,38 @@ public open class Style(
     public open fun render(): Any = StyleDisplay(this)
 
     public open fun fmtTo(f: StringBuilder): Result<Unit, Error> {
-        when (val tryResult = this.effects.render().fmt(f)) { is Result.Ok -> tryResult.okValue(); is Result.Err -> return Result.Err<Unit, Error>(tryResult.errValue()) }
+        when (val tryResult = this.effects.render().fmt(f)) {
+            is Result.Ok -> tryResult.okValue()
+            is Result.Err -> return Result.Err<Unit, Error>(tryResult.errValue())
+        }
         when (val matchVal = this.fg) {
             null -> {}
             else -> {
                 val fg = matchVal
-                when (val tryResult = fg.renderFg().fmt(f)) { is Result.Ok -> tryResult.okValue(); is Result.Err -> return Result.Err<Unit, Error>(tryResult.errValue()) }
+                when (val tryResult = fg.renderFg().fmt(f)) {
+                    is Result.Ok -> tryResult.okValue()
+                    is Result.Err -> return Result.Err<Unit, Error>(tryResult.errValue())
+                }
             }
         }
         when (val matchVal1 = this.bg) {
             null -> {}
             else -> {
                 val bg = matchVal1
-                when (val tryResult = bg.renderBg().fmt(f)) { is Result.Ok -> tryResult.okValue(); is Result.Err -> return Result.Err<Unit, Error>(tryResult.errValue()) }
+                when (val tryResult = bg.renderBg().fmt(f)) {
+                    is Result.Ok -> tryResult.okValue()
+                    is Result.Err -> return Result.Err<Unit, Error>(tryResult.errValue())
+                }
             }
         }
         when (val matchVal2 = this.underline) {
             null -> {}
             else -> {
                 val underline = matchVal2
-                when (val tryResult = underline.renderUnderline().fmt(f)) { is Result.Ok -> tryResult.okValue(); is Result.Err -> return Result.Err<Unit, Error>(tryResult.errValue()) }
+                when (val tryResult = underline.renderUnderline().fmt(f)) {
+                    is Result.Ok -> tryResult.okValue()
+                    is Result.Err -> return Result.Err<Unit, Error>(tryResult.errValue())
+                }
             }
         }
         return Result.Ok<Unit, Error>(Unit)
@@ -164,26 +176,38 @@ public open class Style(
      * Write the ANSI code
      */
     public open fun writeTo(write: Write<*>): Result<Unit, io.github.kotlinmania.rustlang.core.io.error.Error> {
-        when (val tryResult = this.effects.writeTo(write)) { is Result.Ok -> tryResult.okValue(); is Result.Err -> return Result.Err<Unit, io.github.kotlinmania.rustlang.core.io.error.Error>(tryResult.errValue()) }
+        when (val tryResult = this.effects.writeTo(write)) {
+            is Result.Ok -> tryResult.okValue()
+            is Result.Err -> return Result.Err<Unit, io.github.kotlinmania.rustlang.core.io.error.Error>(tryResult.errValue())
+        }
         when (val matchVal = this.fg) {
             null -> {}
             else -> {
                 val fg = matchVal
-                when (val tryResult = fg.writeFgTo(write)) { is Result.Ok -> tryResult.okValue(); is Result.Err -> return Result.Err<Unit, io.github.kotlinmania.rustlang.core.io.error.Error>(tryResult.errValue()) }
+                when (val tryResult = fg.writeFgTo(write)) {
+                    is Result.Ok -> tryResult.okValue()
+                    is Result.Err -> return Result.Err<Unit, io.github.kotlinmania.rustlang.core.io.error.Error>(tryResult.errValue())
+                }
             }
         }
         when (val matchVal1 = this.bg) {
             null -> {}
             else -> {
                 val bg = matchVal1
-                when (val tryResult = bg.writeBgTo(write)) { is Result.Ok -> tryResult.okValue(); is Result.Err -> return Result.Err<Unit, io.github.kotlinmania.rustlang.core.io.error.Error>(tryResult.errValue()) }
+                when (val tryResult = bg.writeBgTo(write)) {
+                    is Result.Ok -> tryResult.okValue()
+                    is Result.Err -> return Result.Err<Unit, io.github.kotlinmania.rustlang.core.io.error.Error>(tryResult.errValue())
+                }
             }
         }
         when (val matchVal2 = this.underline) {
             null -> {}
             else -> {
                 val underline = matchVal2
-                when (val tryResult = underline.writeUnderlineTo(write)) { is Result.Ok -> tryResult.okValue(); is Result.Err -> return Result.Err<Unit, io.github.kotlinmania.rustlang.core.io.error.Error>(tryResult.errValue()) }
+                when (val tryResult = underline.writeUnderlineTo(write)) {
+                    is Result.Ok -> tryResult.okValue()
+                    is Result.Err -> return Result.Err<Unit, io.github.kotlinmania.rustlang.core.io.error.Error>(tryResult.errValue())
+                }
             }
         }
         return Result.Ok<Unit, io.github.kotlinmania.rustlang.core.io.error.Error>(Unit)
