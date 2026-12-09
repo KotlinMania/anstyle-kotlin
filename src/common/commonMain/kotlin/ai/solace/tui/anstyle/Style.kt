@@ -32,11 +32,16 @@ public open class Style(
     public var bg: Color?,
     internal var underline: Color?,
     internal var effects: Effects,
-) : BitOr<Effects, Style>, BitOrAssign<Effects>, Sub<Effects, Style>, SubAssign<Effects> {
+) :
+    BitOr<Effects, Style>,
+    BitOrAssign<Effects>,
+    Sub<Effects, Style>,
+    SubAssign<Effects> {
     public open fun clone(): Style = Style(fg, bg, underline, effects)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
+        if (other is Effects) return this.eq(other)
         if (other !is Style) return false
         if (this.fg != other.fg) return false
         if (this.bg != other.bg) return false
@@ -52,8 +57,6 @@ public open class Style(
         result = 31 * result + this.effects.hashCode()
         return result
     }
-
-    override fun toString(): String = "Style(fg=$fg, bg=$bg, underline=$underline, effects=$effects)"
 
     /**
      * # Core
@@ -450,6 +453,8 @@ public open class Style(
 
     public override operator fun minus(rhs: Effects): Style = this.sub(rhs)
 
+    override fun toString(): String = StringBuilder().also { this.fmt(it) }.toString()
+
     public companion object {
         public fun default(): Style = Style(null, null, null, Effects.default())
 
@@ -491,9 +496,9 @@ public open class StyleDisplay(
 
     public open fun clone(): StyleDisplay = StyleDisplay(value)
 
-    override fun toString(): String = "StyleDisplay(value=$value)"
-
     public open fun fmt(f: StringBuilder): Result<Unit, Error> = this.value.fmtTo(f)
+
+    override fun toString(): String = StringBuilder().also { this.fmt(it) }.toString()
 
     public companion object {
         public fun default(): StyleDisplay = StyleDisplay(Style.default())

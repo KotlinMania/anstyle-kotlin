@@ -2,6 +2,7 @@
 package ai.solace.tui.anstyle
 
 import io.github.kotlinmania.rustlang.core.fmt.Error
+import io.github.kotlinmania.rustlang.core.fmt.fmt
 import io.github.kotlinmania.rustlang.core.result.Result
 
 /**
@@ -18,6 +19,8 @@ public open class Reset {
     public open fun render(): Any = this
 
     public open fun fmt(f: StringBuilder): Result<Unit, Error> = run { f.append(RESET); Result.Ok<Unit, Error>(Unit) }
+
+    override fun toString(): String = StringBuilder().also { this.fmt(it) }.toString()
 
     public companion object {
         public fun default(): Reset = Reset()

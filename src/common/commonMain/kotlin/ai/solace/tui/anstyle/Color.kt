@@ -3,6 +3,7 @@
 
 package ai.solace.tui.anstyle
 
+import io.github.kotlinmania.rustlang.core.fmt.fmt
 import io.github.kotlinmania.rustlang.core.io.error.Error
 import io.github.kotlinmania.rustlang.core.io.write.Write
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
@@ -642,8 +643,6 @@ public open class DisplayBuffer(
 ) {
     public open fun clone(): DisplayBuffer = DisplayBuffer(buffer, len)
 
-    override fun toString(): String = "DisplayBuffer(buffer=$buffer, len=$len)"
-
     public open fun writeStr(part: String): DisplayBuffer {
         for ((i, b) in (part.encodeToByteArray().map { it.toUByte() }).mapIndexed { index, item -> Pair(index, item) }) {
             this.buffer[this.len + i] = b
@@ -681,6 +680,8 @@ public open class DisplayBuffer(
 
     public open fun fmt(f: StringBuilder): Result<Unit, io.github.kotlinmania.rustlang.core.fmt.Error> = run { f.append(this.asStr()); Result.Ok<Unit, io.github.kotlinmania.rustlang.core.fmt.Error>(Unit) }
 
+    override fun toString(): String = StringBuilder().also { this.fmt(it) }.toString()
+
     public companion object {
         public fun default(): DisplayBuffer = DisplayBuffer(UByteArray(DISPLAY_BUFFER_CAPACITY), 0)
     }
@@ -697,9 +698,9 @@ public open class NullFormatter(
 
     public open fun clone(): NullFormatter = NullFormatter(value)
 
-    override fun toString(): String = "NullFormatter(value=$value)"
-
     public open fun fmt(f: StringBuilder): Result<Unit, io.github.kotlinmania.rustlang.core.fmt.Error> = run { f.append(this.value); Result.Ok<Unit, io.github.kotlinmania.rustlang.core.fmt.Error>(Unit) }
+
+    override fun toString(): String = StringBuilder().also { this.fmt(it) }.toString()
 
     public companion object {
         public fun default(): NullFormatter = NullFormatter("")

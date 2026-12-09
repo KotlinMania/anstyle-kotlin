@@ -1,6 +1,7 @@
 // port-lint: source effect.rs
 package ai.solace.tui.anstyle
 
+import io.github.kotlinmania.rustlang.core.fmt.fmt
 import io.github.kotlinmania.rustlang.core.io.error.Error
 import io.github.kotlinmania.rustlang.core.io.write.Write
 import io.github.kotlinmania.rustlang.core.ops.arith.Sub
@@ -22,7 +23,11 @@ import io.github.kotlinmania.rustlang.core.result.Result
  */
 public open class Effects(
     public var value: UShort,
-) : BitOr<Effects, Effects>, BitOrAssign<Effects>, Sub<Effects, Effects>, SubAssign<Effects> {
+) :
+    BitOr<Effects, Effects>,
+    BitOrAssign<Effects>,
+    Sub<Effects, Effects>,
+    SubAssign<Effects> {
     public var field0: UShort
         get() = value
         set(v) {
@@ -315,7 +320,21 @@ public open class Metadata(
     public companion object
 }
 
-public val METADATA: List<Metadata> = listOf(Metadata(name = "BOLD", escape = "\u001b[1m"), Metadata(name = "DIMMED", escape = "\u001b[2m"), Metadata(name = "ITALIC", escape = "\u001b[3m"), Metadata(name = "UNDERLINE", escape = "\u001b[4m"), Metadata(name = "DOUBLE_UNDERLINE", escape = "\u001b[21m"), Metadata(name = "CURLY_UNDERLINE", escape = "\u001b[4:3m"), Metadata(name = "DOTTED_UNDERLINE", escape = "\u001b[4:4m"), Metadata(name = "DASHED_UNDERLINE", escape = "\u001b[4:5m"), Metadata(name = "BLINK", escape = "\u001b[5m"), Metadata(name = "INVERT", escape = "\u001b[7m"), Metadata(name = "HIDDEN", escape = "\u001b[8m"), Metadata(name = "STRIKETHROUGH", escape = "\u001b[9m"))
+public val METADATA: List<Metadata> =
+    listOf(
+        Metadata(name = "BOLD", escape = "\u001b[1m"),
+        Metadata(name = "DIMMED", escape = "\u001b[2m"),
+        Metadata(name = "ITALIC", escape = "\u001b[3m"),
+        Metadata(name = "UNDERLINE", escape = "\u001b[4m"),
+        Metadata(name = "DOUBLE_UNDERLINE", escape = "\u001b[21m"),
+        Metadata(name = "CURLY_UNDERLINE", escape = "\u001b[4:3m"),
+        Metadata(name = "DOTTED_UNDERLINE", escape = "\u001b[4:4m"),
+        Metadata(name = "DASHED_UNDERLINE", escape = "\u001b[4:5m"),
+        Metadata(name = "BLINK", escape = "\u001b[5m"),
+        Metadata(name = "INVERT", escape = "\u001b[7m"),
+        Metadata(name = "HIDDEN", escape = "\u001b[8m"),
+        Metadata(name = "STRIKETHROUGH", escape = "\u001b[9m"),
+    )
 
 public open class EffectsDisplay(
     public var value: Effects,
@@ -328,14 +347,14 @@ public open class EffectsDisplay(
 
     public open fun clone(): EffectsDisplay = EffectsDisplay(value)
 
-    override fun toString(): String = "EffectsDisplay(value=$value)"
-
     public open fun fmt(f: StringBuilder): Result<Unit, io.github.kotlinmania.rustlang.core.fmt.Error> {
         for (index in this.value.indexIter()) {
             f.append(METADATA[index].escape)
         }
         return Result.Ok<Unit, io.github.kotlinmania.rustlang.core.fmt.Error>(Unit)
     }
+
+    override fun toString(): String = StringBuilder().also { this.fmt(it) }.toString()
 
     public companion object {
         public fun default(): EffectsDisplay = EffectsDisplay(Effects.default())
