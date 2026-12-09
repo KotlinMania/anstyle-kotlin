@@ -1,6 +1,7 @@
 // port-lint: source effect.rs
 package ai.solace.tui.anstyle
 
+import io.github.kotlinmania.rustlang.core.clone.clone
 import io.github.kotlinmania.rustlang.core.io.error.Error
 import io.github.kotlinmania.rustlang.core.io.write.Write
 import io.github.kotlinmania.rustlang.core.ops.arith.Sub
@@ -90,8 +91,9 @@ public open class Effects(
      * ```
      */
     public open fun insert(other: Effects): Effects {
-        this.value = this.value or other.value
-        return this
+        val selfMut = this.clone()
+        selfMut.value = selfMut.value or other.value
+        return selfMut
     }
 
     /**
@@ -108,8 +110,9 @@ public open class Effects(
      * ```
      */
     public open fun remove(other: Effects): Effects {
-        this.value = this.value and other.value.inv()
-        return this
+        val selfMut = this.clone()
+        selfMut.value = selfMut.value and other.value.inv()
+        return selfMut
     }
 
     /**
@@ -261,43 +264,56 @@ public open class Effects(
         /**
          * No [Effects] applied
          */
-        public val PLAIN: Effects = Effects(0u.toUShort())
+        public val PLAIN: Effects
+            get() = Effects(0u.toUShort())
 
-        public val BOLD: Effects = Effects(((1u.toUShort()).toUInt() shl 0).toUShort())
+        public val BOLD: Effects
+            get() = Effects(((1u.toUShort()).toUInt() shl 0).toUShort())
 
-        public val DIMMED: Effects = Effects(((1u.toUShort()).toUInt() shl 1).toUShort())
+        public val DIMMED: Effects
+            get() = Effects(((1u.toUShort()).toUInt() shl 1).toUShort())
 
         /**
          * Not widely supported. Sometimes treated as inverse or blink
          */
-        public val ITALIC: Effects = Effects(((1u.toUShort()).toUInt() shl 2).toUShort())
+        public val ITALIC: Effects
+            get() = Effects(((1u.toUShort()).toUInt() shl 2).toUShort())
 
         /**
          * Style extensions exist for Kitty, VTE, mintty and iTerm2.
          */
-        public val UNDERLINE: Effects = Effects(((1u.toUShort()).toUInt() shl 3).toUShort())
+        public val UNDERLINE: Effects
+            get() = Effects(((1u.toUShort()).toUInt() shl 3).toUShort())
 
-        public val DOUBLE_UNDERLINE: Effects = Effects(((1u.toUShort()).toUInt() shl 4).toUShort())
+        public val DOUBLE_UNDERLINE: Effects
+            get() = Effects(((1u.toUShort()).toUInt() shl 4).toUShort())
 
-        public val CURLY_UNDERLINE: Effects = Effects(((1u.toUShort()).toUInt() shl 5).toUShort())
+        public val CURLY_UNDERLINE: Effects
+            get() = Effects(((1u.toUShort()).toUInt() shl 5).toUShort())
 
-        public val DOTTED_UNDERLINE: Effects = Effects(((1u.toUShort()).toUInt() shl 6).toUShort())
+        public val DOTTED_UNDERLINE: Effects
+            get() = Effects(((1u.toUShort()).toUInt() shl 6).toUShort())
 
-        public val DASHED_UNDERLINE: Effects = Effects(((1u.toUShort()).toUInt() shl 7).toUShort())
+        public val DASHED_UNDERLINE: Effects
+            get() = Effects(((1u.toUShort()).toUInt() shl 7).toUShort())
 
-        public val BLINK: Effects = Effects(((1u.toUShort()).toUInt() shl 8).toUShort())
+        public val BLINK: Effects
+            get() = Effects(((1u.toUShort()).toUInt() shl 8).toUShort())
 
         /**
          * Swap foreground and background colors; inconsistent emulation
          */
-        public val INVERT: Effects = Effects(((1u.toUShort()).toUInt() shl 9).toUShort())
+        public val INVERT: Effects
+            get() = Effects(((1u.toUShort()).toUInt() shl 9).toUShort())
 
-        public val HIDDEN: Effects = Effects(((1u.toUShort()).toUInt() shl 10).toUShort())
+        public val HIDDEN: Effects
+            get() = Effects(((1u.toUShort()).toUInt() shl 10).toUShort())
 
         /**
          *  Characters legible but marked as if for deletion. Not supported in Terminal.app
          */
-        public val STRIKETHROUGH: Effects = Effects(((1u.toUShort()).toUInt() shl 11).toUShort())
+        public val STRIKETHROUGH: Effects
+            get() = Effects(((1u.toUShort()).toUInt() shl 11).toUShort())
 
         /**
          * No effects enabled

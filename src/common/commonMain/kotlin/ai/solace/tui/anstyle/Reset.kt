@@ -10,6 +10,10 @@ import io.github.kotlinmania.rustlang.core.result.Result
 public open class Reset {
     public open fun clone(): Reset = Reset()
 
+    override fun equals(other: Any?): Boolean = other is Reset
+
+    override fun hashCode(): Int = 0
+
     /**
      * Render the ANSI code
      *

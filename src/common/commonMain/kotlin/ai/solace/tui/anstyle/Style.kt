@@ -1,6 +1,7 @@
 // port-lint: source style.rs
 package ai.solace.tui.anstyle
 
+import io.github.kotlinmania.rustlang.core.clone.clone
 import io.github.kotlinmania.rustlang.core.fmt.Error
 import io.github.kotlinmania.rustlang.core.fmt.fmt
 import io.github.kotlinmania.rustlang.core.io.write.Write
@@ -72,8 +73,9 @@ public open class Style(
      * ```
      */
     public open fun fgColor(fg: Color?): Style {
-        this.fg = fg
-        return this
+        val selfMut = this.clone()
+        selfMut.fg = fg
+        return selfMut
     }
 
     /**
@@ -89,8 +91,9 @@ public open class Style(
      * ```
      */
     public open fun bgColor(bg: Color?): Style {
-        this.bg = bg
-        return this
+        val selfMut = this.clone()
+        selfMut.bg = bg
+        return selfMut
     }
 
     /**
@@ -106,8 +109,9 @@ public open class Style(
      * ```
      */
     public open fun underlineColor(underline: Color?): Style {
-        this.underline = underline
-        return this
+        val selfMut = this.clone()
+        selfMut.underline = underline
+        return selfMut
     }
 
     /**
@@ -123,8 +127,9 @@ public open class Style(
      * ```
      */
     public open fun effects(effects: Effects): Style {
-        this.effects = effects
-        return this
+        val selfMut = this.clone()
+        selfMut.effects = effects
+        return selfMut
     }
 
     /**
@@ -251,8 +256,9 @@ public open class Style(
      * ```
      */
     public open fun bold(): Style {
-        this.effects = this.effects.insert(Effects.BOLD)
-        return this
+        val selfMut = this.clone()
+        selfMut.effects = selfMut.effects.insert(Effects.BOLD)
+        return selfMut
     }
 
     /**
@@ -267,8 +273,9 @@ public open class Style(
      * ```
      */
     public open fun dimmed(): Style {
-        this.effects = this.effects.insert(Effects.DIMMED)
-        return this
+        val selfMut = this.clone()
+        selfMut.effects = selfMut.effects.insert(Effects.DIMMED)
+        return selfMut
     }
 
     /**
@@ -283,8 +290,9 @@ public open class Style(
      * ```
      */
     public open fun italic(): Style {
-        this.effects = this.effects.insert(Effects.ITALIC)
-        return this
+        val selfMut = this.clone()
+        selfMut.effects = selfMut.effects.insert(Effects.ITALIC)
+        return selfMut
     }
 
     /**
@@ -299,8 +307,9 @@ public open class Style(
      * ```
      */
     public open fun underline(): Style {
-        this.effects = this.effects.insert(Effects.UNDERLINE)
-        return this
+        val selfMut = this.clone()
+        selfMut.effects = selfMut.effects.insert(Effects.UNDERLINE)
+        return selfMut
     }
 
     /**
@@ -315,8 +324,9 @@ public open class Style(
      * ```
      */
     public open fun blink(): Style {
-        this.effects = this.effects.insert(Effects.BLINK)
-        return this
+        val selfMut = this.clone()
+        selfMut.effects = selfMut.effects.insert(Effects.BLINK)
+        return selfMut
     }
 
     /**
@@ -331,8 +341,9 @@ public open class Style(
      * ```
      */
     public open fun invert(): Style {
-        this.effects = this.effects.insert(Effects.INVERT)
-        return this
+        val selfMut = this.clone()
+        selfMut.effects = selfMut.effects.insert(Effects.INVERT)
+        return selfMut
     }
 
     /**
@@ -347,8 +358,9 @@ public open class Style(
      * ```
      */
     public open fun hidden(): Style {
-        this.effects = this.effects.insert(Effects.HIDDEN)
-        return this
+        val selfMut = this.clone()
+        selfMut.effects = selfMut.effects.insert(Effects.HIDDEN)
+        return selfMut
     }
 
     /**
@@ -363,8 +375,9 @@ public open class Style(
      * ```
      */
     public open fun strikethrough(): Style {
-        this.effects = this.effects.insert(Effects.STRIKETHROUGH)
-        return this
+        val selfMut = this.clone()
+        selfMut.effects = selfMut.effects.insert(Effects.STRIKETHROUGH)
+        return selfMut
     }
 
     /**
@@ -399,8 +412,9 @@ public open class Style(
      * ```
      */
     public override fun bitor(rhs: Effects): Style {
-        this.effects = this.effects or rhs
-        return this
+        val selfMut = this.clone()
+        selfMut.effects = selfMut.effects or rhs
+        return selfMut
     }
 
     /**
@@ -429,8 +443,9 @@ public open class Style(
      * ```
      */
     public override fun sub(rhs: Effects): Style {
-        this.effects -= rhs
-        return this
+        val selfMut = this.clone()
+        selfMut.effects -= rhs
+        return selfMut
     }
 
     /**

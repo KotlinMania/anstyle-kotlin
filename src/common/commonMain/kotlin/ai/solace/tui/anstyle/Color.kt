@@ -3,6 +3,7 @@
 
 package ai.solace.tui.anstyle
 
+import io.github.kotlinmania.rustlang.core.clone.clone
 import io.github.kotlinmania.rustlang.core.io.error.Error
 import io.github.kotlinmania.rustlang.core.io.write.Write
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
@@ -708,31 +709,33 @@ public open class DisplayBuffer(
     public open fun clone(): DisplayBuffer = DisplayBuffer(buffer, len)
 
     public open fun writeStr(part: String): DisplayBuffer {
+        val selfMut = this.clone()
         for ((i, b) in (part.encodeToByteArray().map { it.toUByte() }).mapIndexed { index, item -> Pair(index, item) }) {
-            this.buffer[this.len + i] = b
+            selfMut.buffer[selfMut.len + i] = b
         }
-        this.len += part.length
-        return this
+        selfMut.len += part.length
+        return selfMut
     }
 
     public open fun writeCode(code: UByte): DisplayBuffer {
+        val selfMut = this.clone()
         val c1: UByte = ((code / 100u.toUByte()) % 10u.toUByte()).toUByte()
         val c2: UByte = ((code / 10u.toUByte()) % 10u.toUByte()).toUByte()
         val c3: UByte = (code % 10u.toUByte()).toUByte()
         var printed = false
         if (c1 != 0u.toUByte()) {
             printed = true
-            this.buffer[this.len] = (48u.toUByte() + c1).toUByte()
-            this.len += 1
+            selfMut.buffer[selfMut.len] = (48u.toUByte() + c1).toUByte()
+            selfMut.len += 1
         }
         if (c2 != 0u.toUByte() || printed) {
-            this.buffer[this.len] = (48u.toUByte() + c2).toUByte()
-            this.len += 1
+            selfMut.buffer[selfMut.len] = (48u.toUByte() + c2).toUByte()
+            selfMut.len += 1
         }
         // If we received a zero value we must still print a value.
-        this.buffer[this.len] = (48u.toUByte() + c3).toUByte()
-        this.len += 1
-        return this
+        selfMut.buffer[selfMut.len] = (48u.toUByte() + c3).toUByte()
+        selfMut.len += 1
+        return selfMut
     }
 
     public open fun asStr(): String {
