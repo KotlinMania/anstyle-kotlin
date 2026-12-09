@@ -4,12 +4,11 @@ package ai.solace.tui.anstyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertSame
 
 class ResetTest {
-    private fun assertNoAlign(d: Displayable) {
+    private fun assertNoAlign(d: Any) {
         val expected = d.toString()
-        val actual = buildString { d.formatTo(this) }
+        val actual = "$d"
         assertEquals(expected, actual)
         assertFalse(actual.endsWith(" "))
     }
@@ -17,15 +16,17 @@ class ResetTest {
     @Test
     fun printSizeOf() {
         // Honest Rust semantic note: core::mem::size_of inspects stack layout in bytes,
-        // whereas Reset is a singleton object in Kotlin; verify identity and debug output instead.
-        assertSame(Reset, Reset.clone())
-        assertEquals("Reset", Reset.debugString())
-        assertEquals(0, Reset.compareTo(Reset))
+        // whereas Kotlin objects use managed runtime layout; verify default and Display output instead.
+        val reset = Reset.default()
+        assertEquals(reset, reset.clone())
+        assertEquals(RESET, reset.toString())
+        assertEquals("\u001b[0m", buildString { reset.fmt(this) })
     }
 
     @Test
     fun noAlign() {
-        assertNoAlign(Reset)
-        assertNoAlign(Reset.render())
+        val reset = Reset()
+        assertNoAlign(reset)
+        assertNoAlign(reset.render())
     }
 }

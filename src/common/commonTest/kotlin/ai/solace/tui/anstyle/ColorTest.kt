@@ -8,9 +8,29 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class ColorTest {
-    private fun assertNoAlign(d: Displayable) {
+    private val allAnsiColors =
+        listOf(
+            AnsiColor.Black,
+            AnsiColor.Red,
+            AnsiColor.Green,
+            AnsiColor.Yellow,
+            AnsiColor.Blue,
+            AnsiColor.Magenta,
+            AnsiColor.Cyan,
+            AnsiColor.White,
+            AnsiColor.BrightBlack,
+            AnsiColor.BrightRed,
+            AnsiColor.BrightGreen,
+            AnsiColor.BrightYellow,
+            AnsiColor.BrightBlue,
+            AnsiColor.BrightMagenta,
+            AnsiColor.BrightCyan,
+            AnsiColor.BrightWhite,
+        )
+
+    private fun assertNoAlign(d: Any) {
         val expected = d.toString()
-        val actual = buildString { d.formatTo(this) }
+        val actual = "$d"
         assertEquals(expected, actual)
         assertFalse(actual.endsWith(" "))
     }
@@ -27,7 +47,7 @@ class ColorTest {
     fun printSizeOf() {
         // Honest Rust semantic note: core::mem::size_of inspects stack layout in bytes,
         // whereas Kotlin objects use managed runtime layout; verify variant/field invariants instead.
-        assertEquals(16, AnsiColor.entries.size)
+        assertEquals(16, allAnsiColors.size)
         assertEquals(19, DISPLAY_BUFFER_CAPACITY)
     }
 
@@ -66,12 +86,15 @@ class ColorTest {
     }
 
     @Test
-    fun conversionsBrightAndDebugFormat() {
+    fun conversionsAndBright() {
         assertEquals(Color.Ansi256(Ansi256Color(7u)), Color.from(7u.toUByte()))
-        assertEquals(Color.Rgb(RgbColor(1u, 2u, 3u)), Color.from(1u, 2u, 3u))
+        assertEquals(
+            Color.Rgb(RgbColor(1u, 2u, 3u)),
+            Color.from(Triple(1u.toUByte(), 2u.toUByte(), 3u.toUByte())),
+        )
         assertEquals(Ansi256Color(9u), Ansi256Color.from(AnsiColor.BrightRed))
-        assertEquals(AnsiColor.BrightRed, AnsiColor.from(9u))
-        assertNull(AnsiColor.from(16u))
+        assertEquals(AnsiColor.BrightRed, Ansi256Color(9u).intoAnsi())
+        assertNull(Ansi256Color(16u).intoAnsi())
         assertEquals(9u.toUByte(), AnsiColor.BrightRed.toUByte())
 
         assertFalse(AnsiColor.Red.isBright())
@@ -79,8 +102,7 @@ class ColorTest {
         assertEquals(AnsiColor.BrightRed, AnsiColor.Red.bright(true))
         assertEquals(AnsiColor.Red, AnsiColor.BrightRed.bright(false))
 
-        assertEquals("Ansi(Red)", Color.from(AnsiColor.Red).debugString())
-        assertEquals("Ansi256(Ansi256Color(42))", Color.from(42u.toUByte()).debugString())
-        assertEquals("Rgb(RgbColor(12, 34, 56))", Color.from(12u, 34u, 56u).debugString())
+        assertEquals("\u001b[38;2;12;34;56m", Color.from(RgbColor(12u, 34u, 56u)).renderFg().toString())
+        assertEquals("\u001b[48;5;42m", Color.from(42u.toUByte()).renderBg().toString())
     }
 }

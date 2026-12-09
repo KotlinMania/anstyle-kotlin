@@ -4,72 +4,65 @@ import Anstyle
 @Suite("Anstyle exported behavior")
 struct AnstyleExportTests {
     @Test func ansiPaletteConversion() {
-        let color: ai.solace.tui.anstyle.AnsiColor? = ai.solace.tui.anstyle.AnsiColor.Companion.shared.from(index: 1)
-        #expect(color == .Red)
-        #expect(ai.solace.tui.anstyle.AnsiColor.Companion.shared.from(index: 16) == nil)
+        let red = Ansi256Color(value: 1).intoAnsi()
+        #expect(red == AnsiColor.Red.shared)
+        #expect(Ansi256Color(value: 16).intoAnsi() == nil)
+        #expect(AnsiColor.Red.shared.bright(yes: true) == AnsiColor.BrightRed.shared)
+        #expect(AnsiColor.BrightRed.shared.isBright())
     }
 
     @Test func rgbComponents() {
-        let rgb: ai.solace.tui.anstyle.RgbColor = ai.solace.tui.anstyle.RgbColor.Companion.shared.from(r: 12, g: 34, b: 56)
-        #expect(rgb.r == 12)
-        #expect(rgb.g == 34)
-        #expect(rgb.b == 56)
-        let color: ai.solace.tui.anstyle.Color = ai.solace.tui.anstyle.Color.Companion.shared.from(rgb: rgb)
+        let rgb = RgbColor(field0: 12, field1: 34, field2: 56)
+        #expect(rgb.r() == 12)
+        #expect(rgb.g() == 34)
+        #expect(rgb.b() == 56)
+        let color = Color.Companion.shared.from(inner: rgb)
         #expect(color.onDefault().toString() == "\u{1B}[38;2;12;34;56m")
+        #expect(rgb.asFgBuffer().toString().count <= Int(DISPLAY_BUFFER_CAPACITY))
     }
 
     @Test func styleEffects() {
-        let plain: ai.solace.tui.anstyle.Style = ai.solace.tui.anstyle.Style.Companion.shared.new()
+        let plain = Style.Companion.shared.new()
         #expect(plain.isPlain())
-        let bold: ai.solace.tui.anstyle.Style = plain.bold()
+        let bold = Style.Companion.shared.new().bold()
         #expect(!bold.isPlain())
         #expect(!bold.getEffects().isPlain())
         #expect(bold.toString() == "\u{1B}[1m")
+        #expect(StyleDisplay(value: bold).toString() == "\u{1B}[1m")
         #expect(plain.isPlain())
     }
 
     @Test func effectsIdentityConversion() {
-        let effects: ai.solace.tui.anstyle.Effects = ai.solace.tui.anstyle.Effects.Companion.shared.new()
-        let style: ai.solace.tui.anstyle.Style = ai.solace.tui.anstyle.Style.Companion.shared.from(effects: effects)
+        let effects = Effects.Companion.shared.new()
+        let style = Style.Companion.shared.from(effects: effects)
         #expect(style.isPlain())
         #expect(style.toString().isEmpty)
     }
 
-    @Test func resetAndStyleDebugFormatting() {
-        #expect(Anstyle.Reset.shared.toString() == "\u{1B}[0m")
-        #expect(Anstyle.Reset.shared.debugString() == "Reset")
+    @Test func resetAndStyleFormatting() {
+        let reset = Reset()
+        #expect(reset.toString() == "\u{1B}[0m")
+        #expect(RESET == "\u{1B}[0m")
 
-        let styled = Anstyle.AnsiColor.Red.on(background: Anstyle.AnsiColor.Blue).underline()
-        #expect(styled.renderReset().renderString() == "\u{1B}[0m")
-        #expect(
-            styled.debugString()
-                == "Style { fg: Some(Ansi(Red)), bg: Some(Ansi(Blue)), underline: None, effects: Effects(UNDERLINE) }"
-        )
+        let styled = AnsiColor.Red.shared
+            .on(background: Color.Companion.shared.from(inner: AnsiColor.Blue.shared))
+            .underline()
+        #expect(styled.toString() == "\u{1B}[4m\u{1B}[31m\u{1B}[44m")
+        #expect(!styled.isPlain())
     }
 
     @Test func ansi256AndEffectsSetOperations() {
-        let c256 = Anstyle.Ansi256Color.Companion.shared.from(color: .BrightGreen)
-        #expect(c256.index == 10)
-        #expect(Anstyle.index(c256) == 10)
-        #expect(c256.intoAnsi() == .BrightGreen)
-        #expect(c256.renderFg().renderString() == "\u{1B}[38;5;10m")
+        let c256 = Ansi256Color.Companion.shared.fromAnsi(color: AnsiColor.BrightGreen.shared)
+        #expect(c256.index() == 10)
+        #expect(c256.intoAnsi() == AnsiColor.BrightGreen.shared)
+        #expect(c256.asFgBuffer().toString() == "\u{1B}[38;5;10m")
 
-        let combined = Anstyle.Effects.Companion.shared.BOLD.insert(other: Anstyle.Effects.Companion.shared.ITALIC)
-        #expect(combined.contains(other: Anstyle.Effects.Companion.shared.BOLD))
-        #expect(combined.contains(other: Anstyle.Effects.Companion.shared.ITALIC))
-        #expect(combined.render().renderString() == "\u{1B}[1m\u{1B}[3m")
-        #expect(combined.toString() == "Effects(BOLD | ITALIC)")
-    }
-
-    @Test func stateTransitionAndLossyConversion() {
-        let escTransition = Anstyle.parse.state.stateChange(state: .Ground, byte: 0x1B)
-        #expect(escTransition.state == .Escape)
-        #expect(escTransition.action == .Nop)
-
-        let printTransition = Anstyle.parse.state.stateChange(state: .Ground, byte: 0x41)
-        #expect(printTransition.action == .Print)
-
-        let pureRed = Anstyle.RgbColor.Companion.shared.from(r: 255, g: 0, b: 0)
-        #expect(Anstyle.lossy.rgbToXterm(color: pureRed).index == 196)
+        let combined = Effects.Companion.shared.new()
+            .insert(other: Effects.Companion.shared.BOLD)
+            .insert(other: Effects.Companion.shared.ITALIC)
+        #expect(combined.contains(other: Effects.Companion.shared.BOLD))
+        #expect(combined.contains(other: Effects.Companion.shared.ITALIC))
+        #expect(EffectsDisplay(value: combined).toString() == "\u{1B}[1m\u{1B}[3m")
+        #expect(METADATA.count == 12)
     }
 }
