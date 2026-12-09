@@ -57,8 +57,7 @@ public open class Style(
 
     /**
      * # Core
-     */
-    /**
+     *
      * Set foreground color
      *
      * # Examples
@@ -214,8 +213,7 @@ public open class Style(
 
     /**
      * # Convenience
-     */
-    /**
+     *
      * Apply `bold` effect
      *
      * # Examples
@@ -345,8 +343,7 @@ public open class Style(
 
     /**
      * # Reflection
-     */
-    /**
+     *
      * Get the foreground color
      */
     public open fun getFgColor(): Color? = this.fg
