@@ -20,7 +20,10 @@ public sealed class Color {
      *
      * The user's terminal defines the meaning of the each palette code.
      */
-    public data class Ansi(public var value: AnsiColor) : Color()
+    public data class Ansi(
+        public var value: AnsiColor,
+    ) : Color()
+
     /**
      * 256 (8-bit) color support
      *
@@ -28,11 +31,16 @@ public sealed class Color {
      * - `0 .. 232` map to [RgbColor] color values
      * - `232 ..` map to [RgbColor] gray-scale values
      */
-    public data class Ansi256(public var value: Ansi256Color) : Color()
+    public data class Ansi256(
+        public var value: Ansi256Color,
+    ) : Color()
+
     /**
      * 24-bit ANSI RGB color codes
      */
-    public data class Rgb(public var value: RgbColor) : Color()
+    public data class Rgb(
+        public var value: RgbColor,
+    ) : Color()
 
     public fun rustEquals(other: Color): Boolean = this == other
 
@@ -182,62 +190,77 @@ public sealed class AnsiColor(
      * Black: #0 (foreground code `30`, background code `40`).
      */
     public data object Black : AnsiColor(0u)
+
     /**
      * Red: #1 (foreground code `31`, background code `41`).
      */
     public data object Red : AnsiColor((Black.value + 1u).toUByte())
+
     /**
      * Green: #2 (foreground code `32`, background code `42`).
      */
     public data object Green : AnsiColor((Red.value + 1u).toUByte())
+
     /**
      * Yellow: #3 (foreground code `33`, background code `43`).
      */
     public data object Yellow : AnsiColor((Green.value + 1u).toUByte())
+
     /**
      * Blue: #4 (foreground code `34`, background code `44`).
      */
     public data object Blue : AnsiColor((Yellow.value + 1u).toUByte())
+
     /**
      * Magenta: #5 (foreground code `35`, background code `45`).
      */
     public data object Magenta : AnsiColor((Blue.value + 1u).toUByte())
+
     /**
      * Cyan: #6 (foreground code `36`, background code `46`).
      */
     public data object Cyan : AnsiColor((Magenta.value + 1u).toUByte())
+
     /**
      * White: #7 (foreground code `37`, background code `47`).
      */
     public data object White : AnsiColor((Cyan.value + 1u).toUByte())
+
     /**
      * Bright black: #0 (foreground code `90`, background code `100`).
      */
     public data object BrightBlack : AnsiColor((White.value + 1u).toUByte())
+
     /**
      * Bright red: #1 (foreground code `91`, background code `101`).
      */
     public data object BrightRed : AnsiColor((BrightBlack.value + 1u).toUByte())
+
     /**
      * Bright green: #2 (foreground code `92`, background code `102`).
      */
     public data object BrightGreen : AnsiColor((BrightRed.value + 1u).toUByte())
+
     /**
      * Bright yellow: #3 (foreground code `93`, background code `103`).
      */
     public data object BrightYellow : AnsiColor((BrightGreen.value + 1u).toUByte())
+
     /**
      * Bright blue: #4 (foreground code `94`, background code `104`).
      */
     public data object BrightBlue : AnsiColor((BrightYellow.value + 1u).toUByte())
+
     /**
      * Bright magenta: #5 (foreground code `95`, background code `105`).
      */
     public data object BrightMagenta : AnsiColor((BrightBlue.value + 1u).toUByte())
+
     /**
      * Bright cyan: #6 (foreground code `96`, background code `106`).
      */
     public data object BrightCyan : AnsiColor((BrightMagenta.value + 1u).toUByte())
+
     /**
      * Bright white: #7 (foreground code `97`, background code `107`).
      */
@@ -496,16 +519,31 @@ public open class Ansi256Color(
      */
     public open fun renderFg(): Any = this.asFgBuffer()
 
-    public open fun asFgBuffer(): DisplayBuffer = DisplayBuffer.default().writeStr("\u001b[38;5;").writeCode(this.index()).writeStr("m")
+    public open fun asFgBuffer(): DisplayBuffer =
+        DisplayBuffer
+            .default()
+            .writeStr("\u001b[38;5;")
+            .writeCode(this.index())
+            .writeStr("m")
 
     /**
      * Render the ANSI code for a background color
      */
     public open fun renderBg(): Any = this.asBgBuffer()
 
-    public open fun asBgBuffer(): DisplayBuffer = DisplayBuffer.default().writeStr("\u001b[48;5;").writeCode(this.index()).writeStr("m")
+    public open fun asBgBuffer(): DisplayBuffer =
+        DisplayBuffer
+            .default()
+            .writeStr("\u001b[48;5;")
+            .writeCode(this.index())
+            .writeStr("m")
 
-    public open fun asUnderlineBuffer(): DisplayBuffer = DisplayBuffer.default().writeStr("\u001b[58;5;").writeCode(this.index()).writeStr("m")
+    public open fun asUnderlineBuffer(): DisplayBuffer =
+        DisplayBuffer
+            .default()
+            .writeStr("\u001b[58;5;")
+            .writeCode(this.index())
+            .writeStr("m")
 
     public companion object {
         public fun typeLayout(): TypeLayout<Ansi256Color> =
@@ -615,16 +653,43 @@ public open class RgbColor(
      */
     public open fun renderFg(): Any = this.asFgBuffer()
 
-    public open fun asFgBuffer(): DisplayBuffer = DisplayBuffer.default().writeStr("\u001b[38;2;").writeCode(this.r()).writeStr(";").writeCode(this.g()).writeStr(";").writeCode(this.b()).writeStr("m")
+    public open fun asFgBuffer(): DisplayBuffer =
+        DisplayBuffer
+            .default()
+            .writeStr("\u001b[38;2;")
+            .writeCode(this.r())
+            .writeStr(";")
+            .writeCode(this.g())
+            .writeStr(";")
+            .writeCode(this.b())
+            .writeStr("m")
 
     /**
      * Render the ANSI code for a background color
      */
     public open fun renderBg(): Any = this.asBgBuffer()
 
-    public open fun asBgBuffer(): DisplayBuffer = DisplayBuffer.default().writeStr("\u001b[48;2;").writeCode(this.r()).writeStr(";").writeCode(this.g()).writeStr(";").writeCode(this.b()).writeStr("m")
+    public open fun asBgBuffer(): DisplayBuffer =
+        DisplayBuffer
+            .default()
+            .writeStr("\u001b[48;2;")
+            .writeCode(this.r())
+            .writeStr(";")
+            .writeCode(this.g())
+            .writeStr(";")
+            .writeCode(this.b())
+            .writeStr("m")
 
-    public open fun asUnderlineBuffer(): DisplayBuffer = DisplayBuffer.default().writeStr("\u001b[58;2;").writeCode(this.r()).writeStr(";").writeCode(this.g()).writeStr(";").writeCode(this.b()).writeStr("m")
+    public open fun asUnderlineBuffer(): DisplayBuffer =
+        DisplayBuffer
+            .default()
+            .writeStr("\u001b[58;2;")
+            .writeCode(this.r())
+            .writeStr(";")
+            .writeCode(this.g())
+            .writeStr(";")
+            .writeCode(this.b())
+            .writeStr("m")
 
     public companion object {
         public fun from(inner: Triple<UByte, UByte, UByte>): RgbColor {
@@ -677,7 +742,11 @@ public open class DisplayBuffer(
 
     public open fun writeTo(write: Write<*>): Result<Unit, Error> = write.writeAll(this.asStr().encodeToByteArray().map { it.toUByte() })
 
-    public open fun fmt(f: StringBuilder): Result<Unit, io.github.kotlinmania.rustlang.core.fmt.Error> = run { f.append(this.asStr()); Result.Ok<Unit, io.github.kotlinmania.rustlang.core.fmt.Error>(Unit) }
+    public open fun fmt(f: StringBuilder): Result<Unit, io.github.kotlinmania.rustlang.core.fmt.Error> =
+        run {
+            f.append(this.asStr())
+            Result.Ok<Unit, io.github.kotlinmania.rustlang.core.fmt.Error>(Unit)
+        }
 
     override fun toString(): String = StringBuilder().also { this.fmt(it) }.toString()
 
@@ -697,7 +766,11 @@ public open class NullFormatter(
 
     public open fun clone(): NullFormatter = NullFormatter(value)
 
-    public open fun fmt(f: StringBuilder): Result<Unit, io.github.kotlinmania.rustlang.core.fmt.Error> = run { f.append(this.value); Result.Ok<Unit, io.github.kotlinmania.rustlang.core.fmt.Error>(Unit) }
+    public open fun fmt(f: StringBuilder): Result<Unit, io.github.kotlinmania.rustlang.core.fmt.Error> =
+        run {
+            f.append(this.value)
+            Result.Ok<Unit, io.github.kotlinmania.rustlang.core.fmt.Error>(Unit)
+        }
 
     override fun toString(): String = StringBuilder().also { this.fmt(it) }.toString()
 

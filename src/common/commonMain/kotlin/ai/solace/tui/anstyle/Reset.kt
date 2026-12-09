@@ -17,7 +17,11 @@ public open class Reset {
      */
     public open fun render(): Any = this
 
-    public open fun fmt(f: StringBuilder): Result<Unit, Error> = run { f.append(RESET); Result.Ok<Unit, Error>(Unit) }
+    public open fun fmt(f: StringBuilder): Result<Unit, Error> =
+        run {
+            f.append(RESET)
+            Result.Ok<Unit, Error>(Unit)
+        }
 
     override fun toString(): String = StringBuilder().also { this.fmt(it) }.toString()
 

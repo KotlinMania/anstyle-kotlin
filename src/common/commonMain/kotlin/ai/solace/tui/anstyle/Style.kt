@@ -32,11 +32,10 @@ public open class Style(
     public var bg: Color?,
     internal var underline: Color?,
     internal var effects: Effects,
-) :
-    BitOr<Effects, Style>,
-    BitOrAssign<Effects>,
-    Sub<Effects, Style>,
-    SubAssign<Effects> {
+) : BitOr<Effects, Style>,
+        BitOrAssign<Effects>,
+        Sub<Effects, Style>,
+        SubAssign<Effects> {
     public open fun clone(): Style = Style(fg, bg, underline, effects)
 
     override fun equals(other: Any?): Boolean {

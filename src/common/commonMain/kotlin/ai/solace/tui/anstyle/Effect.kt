@@ -22,11 +22,10 @@ import io.github.kotlinmania.rustlang.core.result.Result
  */
 public open class Effects(
     public var value: UShort,
-) :
-    BitOr<Effects, Effects>,
-    BitOrAssign<Effects>,
-    Sub<Effects, Effects>,
-    SubAssign<Effects> {
+) : BitOr<Effects, Effects>,
+        BitOrAssign<Effects>,
+        Sub<Effects, Effects>,
+        SubAssign<Effects> {
     public var field0: UShort
         get() = value
         set(v) {
