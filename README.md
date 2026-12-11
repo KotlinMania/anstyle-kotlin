@@ -48,7 +48,7 @@ This repo contains:
 
 ```kotlin
 dependencies {
-    implementation("io.github.kotlinmania:anstyle-kotlin:0.1.5")
+    implementation("io.github.kotlinmania:anstyle-kotlin:0.1.7")
 }
 ```
 

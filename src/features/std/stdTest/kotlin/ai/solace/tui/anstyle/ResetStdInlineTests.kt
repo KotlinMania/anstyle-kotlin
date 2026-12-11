@@ -2,13 +2,13 @@
 package ai.solace.tui.anstyle
 
 import io.github.kotlinmania.rustlang.alloc.string.RustAllocString
-import io.github.kotlinmania.rustlang.core.mem.UnresolvedTypeLayout
+import io.github.kotlinmania.rustlang.core.mem.NativeHandleTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.sizeOf
 
 public class ResetStdInlineTests {
     @kotlin.test.Test
     public fun printSizeOf() {
-        dbg(sizeOf<Reset>(typeLayoutT = UnresolvedTypeLayout<Reset>()))
+        dbg(sizeOf<Reset>(typeLayoutT = NativeHandleTypeLayout<Reset>()))
     }
 
     @kotlin.test.Test

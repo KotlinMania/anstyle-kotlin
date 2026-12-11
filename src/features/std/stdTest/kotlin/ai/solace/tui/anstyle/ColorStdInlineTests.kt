@@ -2,7 +2,7 @@
 package ai.solace.tui.anstyle
 
 import io.github.kotlinmania.rustlang.alloc.string.RustAllocString
-import io.github.kotlinmania.rustlang.core.mem.UnresolvedTypeLayout
+import io.github.kotlinmania.rustlang.core.mem.NativeHandleTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.sizeOf
 
 public class ColorStdInlineTests {
@@ -16,11 +16,11 @@ public class ColorStdInlineTests {
 
     @kotlin.test.Test
     public fun printSizeOf() {
-        dbg(sizeOf<Color>(typeLayoutT = UnresolvedTypeLayout<Color>()))
+        dbg(sizeOf<Color>(typeLayoutT = NativeHandleTypeLayout<Color>()))
         dbg(sizeOf<AnsiColor>(typeLayoutT = AnsiColor.typeLayout()))
-        dbg(sizeOf<Ansi256Color>(typeLayoutT = UnresolvedTypeLayout<Ansi256Color>()))
-        dbg(sizeOf<RgbColor>(typeLayoutT = UnresolvedTypeLayout<RgbColor>()))
-        dbg(sizeOf<DisplayBuffer>(typeLayoutT = UnresolvedTypeLayout<DisplayBuffer>()))
+        dbg(sizeOf<Ansi256Color>(typeLayoutT = NativeHandleTypeLayout<Ansi256Color>()))
+        dbg(sizeOf<RgbColor>(typeLayoutT = NativeHandleTypeLayout<RgbColor>()))
+        dbg(sizeOf<DisplayBuffer>(typeLayoutT = NativeHandleTypeLayout<DisplayBuffer>()))
     }
 
     @kotlin.test.Test

@@ -3,10 +3,14 @@
 
 package ai.solace.tui.anstyle
 
-import io.github.kotlinmania.rustlang.core.clone.clone
 import io.github.kotlinmania.rustlang.core.io.error.Error
 import io.github.kotlinmania.rustlang.core.io.write.Write
+import io.github.kotlinmania.rustlang.core.mem.FieldSpec
+import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+import io.github.kotlinmania.rustlang.core.mem.ReprKind
+import io.github.kotlinmania.rustlang.core.mem.StructLayout
+import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.TransparentTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.TypeLayout
 import io.github.kotlinmania.rustlang.core.result.Result
@@ -547,25 +551,27 @@ public open class Ansi256Color(
             .writeStr("m")
 
     public companion object {
-        public fun typeLayout(): TypeLayout<Ansi256Color> =
-            object : TypeLayout<Ansi256Color> {
-                override val alignBytes: Long = 1L
-                override val sizeBytes: Long = 1L
-                override fun readNative(addr: Long): Ansi256Color =
+        public val TYPE_LAYOUT: StructTypeLayout<Ansi256Color> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "Ansi256Color",
+                    fields =
+                        listOf(
+                            FieldSpec("value", 1L, 1L),
+                        ),
+                    repr = ReprKind.TRANSPARENT,
+                ),
+                { addr ->
                     Ansi256Color(
                         (PrimitiveLayouts.U8).readNative(addr),
                     )
-                override fun writeNative(addr: Long, value: Ansi256Color) {
+                },
+                { addr, value ->
                     (PrimitiveLayouts.U8).writeNative(addr, value.value)
-                }
-                override fun readBytes(buf: ByteArray, offset: Int): Ansi256Color =
-                    Ansi256Color(
-                        (PrimitiveLayouts.U8).readBytes(buf, offset),
-                    )
-                override fun writeBytes(buf: ByteArray, offset: Int, value: Ansi256Color) {
-                    (PrimitiveLayouts.U8).writeBytes(buf, offset, value.value)
-                }
-            }
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<Ansi256Color> = TYPE_LAYOUT
 
         /**
          * Losslessly convert from [AnsiColor]
@@ -693,6 +699,34 @@ public open class RgbColor(
             .writeStr("m")
 
     public companion object {
+        public val TYPE_LAYOUT: StructTypeLayout<RgbColor> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "RgbColor",
+                    fields =
+                        listOf(
+                            FieldSpec("field0", 1L, 1L),
+                            FieldSpec("field1", 1L, 1L),
+                            FieldSpec("field2", 1L, 1L),
+                        ),
+                    repr = ReprKind.RUST,
+                ),
+                { addr ->
+                    RgbColor(
+                        (PrimitiveLayouts.U8).readNative(addr),
+                        (PrimitiveLayouts.U8).readNative(addr + 1L),
+                        (PrimitiveLayouts.U8).readNative(addr + 2L),
+                    )
+                },
+                { addr, value ->
+                    (PrimitiveLayouts.U8).writeNative(addr, value.field0)
+                    (PrimitiveLayouts.U8).writeNative(addr + 1L, value.field1)
+                    (PrimitiveLayouts.U8).writeNative(addr + 2L, value.field2)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<RgbColor> = TYPE_LAYOUT
+
         public fun from(inner: Triple<UByte, UByte, UByte>): RgbColor {
             val (r, g, b) = inner
             return RgbColor(r, g, b)
@@ -754,6 +788,31 @@ public open class DisplayBuffer(
     override fun toString(): String = StringBuilder().also { this.fmt(it) }.toString()
 
     public companion object {
+        public val TYPE_LAYOUT: StructTypeLayout<DisplayBuffer> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "DisplayBuffer",
+                    fields =
+                        listOf(
+                            FieldSpec("buffer", ((DISPLAY_BUFFER_CAPACITY).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
+                            FieldSpec("len", 4L, 4L),
+                        ),
+                    repr = ReprKind.RUST,
+                ),
+                { addr ->
+                    DisplayBuffer(
+                        (PrimitiveArrayLayouts.uByteArray(DISPLAY_BUFFER_CAPACITY)).readNative(addr),
+                        (PrimitiveLayouts.USIZE32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("len")),
+                    )
+                },
+                { addr, value ->
+                    (PrimitiveArrayLayouts.uByteArray(DISPLAY_BUFFER_CAPACITY)).writeNative(addr, value.buffer)
+                    (PrimitiveLayouts.USIZE32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("len"), value.len)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<DisplayBuffer> = TYPE_LAYOUT
+
         public fun default(): DisplayBuffer = DisplayBuffer(UByteArray(DISPLAY_BUFFER_CAPACITY), 0)
     }
 }

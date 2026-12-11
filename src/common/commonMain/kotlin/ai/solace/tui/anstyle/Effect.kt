@@ -1,9 +1,13 @@
 // port-lint: source effect.rs
 package ai.solace.tui.anstyle
 
-import io.github.kotlinmania.rustlang.core.clone.clone
 import io.github.kotlinmania.rustlang.core.io.error.Error
 import io.github.kotlinmania.rustlang.core.io.write.Write
+import io.github.kotlinmania.rustlang.core.mem.FieldSpec
+import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+import io.github.kotlinmania.rustlang.core.mem.ReprKind
+import io.github.kotlinmania.rustlang.core.mem.StructLayout
+import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
 import io.github.kotlinmania.rustlang.core.ops.arith.Sub
 import io.github.kotlinmania.rustlang.core.ops.arith.SubAssign
 import io.github.kotlinmania.rustlang.core.ops.bit.BitOr
@@ -164,8 +168,8 @@ public open class Effects(
     public open fun writeTo(write: Write<*>): Result<Unit, Error> {
         for (index in this.indexIter()) {
             when (val tryResult = write.writeAll((METADATA[index].escape).encodeToByteArray().map { it.toUByte() })) {
-                is Result.Ok -> tryResult.okValue()
-                is Result.Err -> return Result.Err<Unit, Error>(tryResult.errValue())
+                is Result.Ok<*, *> -> tryResult.okValue()
+                is Result.Err<*, *> -> return Result.Err<Unit, Error>(tryResult.errValue())
             }
         }
         return Result.Ok<Unit, Error>(Unit)
@@ -222,8 +226,10 @@ public open class Effects(
      * ```
      */
     public override fun bitorAssign(rhs: Effects) {
-        var selfMut = this
-        selfMut = selfMut.insert(rhs)
+        run {
+            val nextSelf = this.insert(rhs)
+            this.value = nextSelf.value
+        }
     }
 
     /**
@@ -252,13 +258,37 @@ public open class Effects(
      * ```
      */
     public override fun subAssign(rhs: Effects) {
-        var selfMut = this
-        selfMut = selfMut.remove(rhs)
+        run {
+            val nextSelf = this.remove(rhs)
+            this.value = nextSelf.value
+        }
     }
 
     public override operator fun minus(rhs: Effects): Effects = this.sub(rhs)
 
     public companion object {
+        public val TYPE_LAYOUT: StructTypeLayout<Effects> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "Effects",
+                    fields =
+                        listOf(
+                            FieldSpec("value", 2L, 2L),
+                        ),
+                    repr = ReprKind.RUST,
+                ),
+                { addr ->
+                    Effects(
+                        (PrimitiveLayouts.U16).readNative(addr),
+                    )
+                },
+                { addr, value ->
+                    (PrimitiveLayouts.U16).writeNative(addr, value.value)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<Effects> = TYPE_LAYOUT
+
         public fun default(): Effects = Effects(0u)
 
         /**
@@ -374,6 +404,28 @@ public open class EffectsDisplay(
     override fun toString(): String = StringBuilder().also { this.fmt(it) }.toString()
 
     public companion object {
+        public val TYPE_LAYOUT: StructTypeLayout<EffectsDisplay> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "EffectsDisplay",
+                    fields =
+                        listOf(
+                            FieldSpec("value", 2L, 2L),
+                        ),
+                    repr = ReprKind.RUST,
+                ),
+                { addr ->
+                    EffectsDisplay(
+                        (Effects.typeLayout()).readNative(addr),
+                    )
+                },
+                { addr, value ->
+                    (Effects.typeLayout()).writeNative(addr, value.value)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<EffectsDisplay> = TYPE_LAYOUT
+
         public fun default(): EffectsDisplay = EffectsDisplay(Effects.default())
     }
 }
@@ -394,6 +446,8 @@ public open class EffectIter(
                 }
             }
         }
+
+    public open fun sizeHint(): Pair<Int, Int?> = Pair(0, null)
 
     public open fun clone(): EffectIter = EffectIter(index, effects)
 
@@ -425,7 +479,32 @@ public open class EffectIter(
         return null
     }
 
-    public companion object
+    public companion object {
+        public val TYPE_LAYOUT: StructTypeLayout<EffectIter> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "EffectIter",
+                    fields =
+                        listOf(
+                            FieldSpec("index", 4L, 4L),
+                            FieldSpec("effects", 2L, 2L),
+                        ),
+                    repr = ReprKind.RUST,
+                ),
+                { addr ->
+                    EffectIter(
+                        (PrimitiveLayouts.USIZE32).readNative(addr),
+                        (Effects.typeLayout()).readNative(addr + 4L),
+                    )
+                },
+                { addr, value ->
+                    (PrimitiveLayouts.USIZE32).writeNative(addr, value.index)
+                    (Effects.typeLayout()).writeNative(addr + 4L, value.effects)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<EffectIter> = TYPE_LAYOUT
+    }
 }
 
 public open class EffectIndexIter(
@@ -441,6 +520,8 @@ public open class EffectIndexIter(
                 }
             }
         }
+
+    public open fun sizeHint(): Pair<Int, Int?> = Pair(0, null)
 
     public open fun clone(): EffectIndexIter = EffectIndexIter(index, effects)
 
@@ -472,5 +553,30 @@ public open class EffectIndexIter(
         return null
     }
 
-    public companion object
+    public companion object {
+        public val TYPE_LAYOUT: StructTypeLayout<EffectIndexIter> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "EffectIndexIter",
+                    fields =
+                        listOf(
+                            FieldSpec("index", 4L, 4L),
+                            FieldSpec("effects", 2L, 2L),
+                        ),
+                    repr = ReprKind.RUST,
+                ),
+                { addr ->
+                    EffectIndexIter(
+                        (PrimitiveLayouts.USIZE32).readNative(addr),
+                        (Effects.typeLayout()).readNative(addr + 4L),
+                    )
+                },
+                { addr, value ->
+                    (PrimitiveLayouts.USIZE32).writeNative(addr, value.index)
+                    (Effects.typeLayout()).writeNative(addr + 4L, value.effects)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<EffectIndexIter> = TYPE_LAYOUT
+    }
 }

@@ -42,10 +42,9 @@ class StyleTest {
         val effects = Effects.BOLD.clone()
         assertEquals(Style.new().effects(effects), Style.from(effects))
         assertTrue(Style.new().effects(effects).eq(effects))
-        assertEquals<Any>(Style.new().effects(effects), effects)
-        assertNotEquals<Any>(
-            Style.new().effects(Effects.new().insert(Effects.UNDERLINE).insert(Effects.BOLD)),
-            effects,
+        assertTrue(Style.new().effects(effects) == effects)
+        assertFalse(
+            Style.new().effects(Effects.new().insert(Effects.UNDERLINE).insert(Effects.BOLD)) == effects,
         )
         assertNotEquals(
             RgbColor(0u, 0u, 0u).onDefault().bitor(Effects.BOLD),

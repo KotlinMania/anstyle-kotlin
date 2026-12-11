@@ -1,7 +1,6 @@
 // port-lint: source style.rs
 package ai.solace.tui.anstyle
 
-import io.github.kotlinmania.rustlang.core.clone.clone
 import io.github.kotlinmania.rustlang.core.fmt.Error
 import io.github.kotlinmania.rustlang.core.fmt.fmt
 import io.github.kotlinmania.rustlang.core.io.write.Write
@@ -141,16 +140,16 @@ public open class Style(
 
     public open fun fmtTo(f: StringBuilder): Result<Unit, Error> {
         when (val tryResult = this.effects.render().fmt(f)) {
-            is Result.Ok -> tryResult.okValue()
-            is Result.Err -> return Result.Err<Unit, Error>(tryResult.errValue())
+            is Result.Ok<*, *> -> tryResult.okValue()
+            is Result.Err<*, *> -> return Result.Err<Unit, Error>(tryResult.errValue())
         }
         when (val matchVal = this.fg) {
             null -> {}
             else -> {
                 val fg = matchVal
                 when (val tryResult = fg.renderFg().fmt(f)) {
-                    is Result.Ok -> tryResult.okValue()
-                    is Result.Err -> return Result.Err<Unit, Error>(tryResult.errValue())
+                    is Result.Ok<*, *> -> tryResult.okValue()
+                    is Result.Err<*, *> -> return Result.Err<Unit, Error>(tryResult.errValue())
                 }
             }
         }
@@ -159,8 +158,8 @@ public open class Style(
             else -> {
                 val bg = matchVal1
                 when (val tryResult = bg.renderBg().fmt(f)) {
-                    is Result.Ok -> tryResult.okValue()
-                    is Result.Err -> return Result.Err<Unit, Error>(tryResult.errValue())
+                    is Result.Ok<*, *> -> tryResult.okValue()
+                    is Result.Err<*, *> -> return Result.Err<Unit, Error>(tryResult.errValue())
                 }
             }
         }
@@ -169,8 +168,8 @@ public open class Style(
             else -> {
                 val underline = matchVal2
                 when (val tryResult = underline.renderUnderline().fmt(f)) {
-                    is Result.Ok -> tryResult.okValue()
-                    is Result.Err -> return Result.Err<Unit, Error>(tryResult.errValue())
+                    is Result.Ok<*, *> -> tryResult.okValue()
+                    is Result.Err<*, *> -> return Result.Err<Unit, Error>(tryResult.errValue())
                 }
             }
         }
@@ -182,16 +181,16 @@ public open class Style(
      */
     public open fun writeTo(write: Write<*>): Result<Unit, io.github.kotlinmania.rustlang.core.io.error.Error> {
         when (val tryResult = this.effects.writeTo(write)) {
-            is Result.Ok -> tryResult.okValue()
-            is Result.Err -> return Result.Err<Unit, io.github.kotlinmania.rustlang.core.io.error.Error>(tryResult.errValue())
+            is Result.Ok<*, *> -> tryResult.okValue()
+            is Result.Err<*, *> -> return Result.Err<Unit, io.github.kotlinmania.rustlang.core.io.error.Error>(tryResult.errValue())
         }
         when (val matchVal = this.fg) {
             null -> {}
             else -> {
                 val fg = matchVal
                 when (val tryResult = fg.writeFgTo(write)) {
-                    is Result.Ok -> tryResult.okValue()
-                    is Result.Err -> return Result.Err<Unit, io.github.kotlinmania.rustlang.core.io.error.Error>(tryResult.errValue())
+                    is Result.Ok<*, *> -> tryResult.okValue()
+                    is Result.Err<*, *> -> return Result.Err<Unit, io.github.kotlinmania.rustlang.core.io.error.Error>(tryResult.errValue())
                 }
             }
         }
@@ -200,8 +199,8 @@ public open class Style(
             else -> {
                 val bg = matchVal1
                 when (val tryResult = bg.writeBgTo(write)) {
-                    is Result.Ok -> tryResult.okValue()
-                    is Result.Err -> return Result.Err<Unit, io.github.kotlinmania.rustlang.core.io.error.Error>(tryResult.errValue())
+                    is Result.Ok<*, *> -> tryResult.okValue()
+                    is Result.Err<*, *> -> return Result.Err<Unit, io.github.kotlinmania.rustlang.core.io.error.Error>(tryResult.errValue())
                 }
             }
         }
@@ -210,8 +209,8 @@ public open class Style(
             else -> {
                 val underline = matchVal2
                 when (val tryResult = underline.writeUnderlineTo(write)) {
-                    is Result.Ok -> tryResult.okValue()
-                    is Result.Err -> return Result.Err<Unit, io.github.kotlinmania.rustlang.core.io.error.Error>(tryResult.errValue())
+                    is Result.Ok<*, *> -> tryResult.okValue()
+                    is Result.Err<*, *> -> return Result.Err<Unit, io.github.kotlinmania.rustlang.core.io.error.Error>(tryResult.errValue())
                 }
             }
         }
