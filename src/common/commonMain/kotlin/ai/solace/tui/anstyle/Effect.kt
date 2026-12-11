@@ -1,96 +1,52 @@
 // port-lint: source effect.rs
 package ai.solace.tui.anstyle
 
+import io.github.kotlinmania.rustlang.core.io.error.Error
+import io.github.kotlinmania.rustlang.core.io.write.Write
+import io.github.kotlinmania.rustlang.core.mem.FieldSpec
+import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+import io.github.kotlinmania.rustlang.core.mem.ReprKind
+import io.github.kotlinmania.rustlang.core.mem.StructLayout
+import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
+import io.github.kotlinmania.rustlang.core.ops.arith.Sub
+import io.github.kotlinmania.rustlang.core.ops.arith.SubAssign
+import io.github.kotlinmania.rustlang.core.ops.bit.BitOr
+import io.github.kotlinmania.rustlang.core.ops.bit.BitOrAssign
+import io.github.kotlinmania.rustlang.core.result.Result
+
 /**
  * A set of text effects
  *
  * # Examples
  *
  * ```kotlin
+ * import anstyle.Effects
+ *
  * val effects = Effects.BOLD or Effects.UNDERLINE
  * ```
  */
-data class Effects(
-    var bits: UShort,
-) : Comparable<Effects> {
-    override fun compareTo(other: Effects): Int = bits.compareTo(other.bits)
+public open class Effects(
+    public var value: UShort,
+) : BitOr<Effects, Effects>,
+    BitOrAssign<Effects>,
+    Sub<Effects, Effects>,
+    SubAssign<Effects> {
+    public var field0: UShort
+        get() = value
+        set(v) {
+            value = v
+        }
 
-    fun clone(): Effects = Effects(bits)
+    public open fun clone(): Effects = Effects(value)
 
-    companion object {
-        /** No [Effects] applied */
-        val PLAIN: Effects get() = Effects(0u)
-
-        /**
-         * No effects enabled
-         *
-         * # Examples
-         *
-         * ```kotlin
-         * val effects = Effects.new()
-         * ```
-         */
-        fun new(): Effects = PLAIN
-
-        /**
-         * Default empty [Effects] set
-         */
-        fun default(): Effects = PLAIN
-
-        /** Bold text intensity */
-        val BOLD: Effects get() = Effects((1 shl 0).toUShort())
-
-        /** Dimmed or faint text intensity */
-        val DIMMED: Effects get() = Effects((1 shl 1).toUShort())
-
-        /** Not widely supported. Sometimes treated as inverse or blink */
-        val ITALIC: Effects get() = Effects((1 shl 2).toUShort())
-
-        /** Style extensions exist for Kitty, VTE, mintty and iTerm2. */
-        val UNDERLINE: Effects get() = Effects((1 shl 3).toUShort())
-
-        /** Double underline text effect */
-        val DOUBLE_UNDERLINE: Effects get() = Effects((1 shl 4).toUShort())
-
-        /** Curly underline text effect */
-        val CURLY_UNDERLINE: Effects get() = Effects((1 shl 5).toUShort())
-
-        /** Dotted underline text effect */
-        val DOTTED_UNDERLINE: Effects get() = Effects((1 shl 6).toUShort())
-
-        /** Dashed underline text effect */
-        val DASHED_UNDERLINE: Effects get() = Effects((1 shl 7).toUShort())
-
-        /** Blinking text effect */
-        val BLINK: Effects get() = Effects((1 shl 8).toUShort())
-
-        /** Swap foreground and background colors; inconsistent emulation */
-        val INVERT: Effects get() = Effects((1 shl 9).toUShort())
-
-        /** Concealed or hidden text effect */
-        val HIDDEN: Effects get() = Effects((1 shl 10).toUShort())
-
-        /** Characters legible but marked as if for deletion. Not supported in Terminal.app */
-        val STRIKETHROUGH: Effects get() = Effects((1 shl 11).toUShort())
-
-        /** Convert effects to effects (snapshot copy) */
-        fun from(effects: Effects): Effects = Effects(effects.bits)
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is Effects) return false
+        if (this.value != other.value) return false
+        return true
     }
 
-    /**
-     * Operator + to combine effects
-     */
-    operator fun plus(other: Effects): Effects = insert(other)
-
-    /**
-     * Operator iterator to iterate through enabled effects
-     */
-    operator fun iterator(): Iterator<Effects> = iter()
-
-    /**
-     * Bitwise and of effects
-     */
-    infix fun and(other: Effects): Effects = Effects((bits.toInt() and other.bits.toInt()).toUShort())
+    override fun hashCode(): Int = this.value.hashCode()
 
     /**
      * Check if no effects are enabled
@@ -98,126 +54,82 @@ data class Effects(
      * # Examples
      *
      * ```kotlin
+     * import anstyle.Effects
+     *
      * val effects = Effects.new()
      * check(effects.isPlain())
-     *
-     * val combined = Effects.BOLD or Effects.UNDERLINE
-     * check(!combined.isPlain())
+     * val effects1 = Effects.BOLD or Effects.UNDERLINE
+     * check(!effects1.isPlain())
      * ```
      */
-    fun isPlain(): Boolean = bits == PLAIN.bits
+    public open fun isPlain(): Boolean = this.value == Effects.PLAIN.value
 
     /**
-     * Returns `true` if all of the effects in [other] are contained within `this`.
+     * Returns `true` if all of the effects in `other` are contained within `self`.
      *
      * # Examples
      *
      * ```kotlin
+     * import anstyle.Effects
+     *
      * val effects = Effects.BOLD or Effects.UNDERLINE
      * check(effects.contains(Effects.BOLD))
-     *
-     * val empty = Effects.new()
-     * check(!empty.contains(Effects.BOLD))
+     * val effects1 = Effects.new()
+     * check(!effects1.contains(Effects.BOLD))
      * ```
      */
-    fun contains(other: Effects): Boolean = (other.bits and bits) == other.bits
+    public open fun contains(other: Effects): Boolean = (other.value and this.value) == other.value
 
     /**
-     * Inserts the specified effects.
+     * Inserts the specified effects in-place.
      *
      * # Examples
      *
      * ```kotlin
-     * val empty = Effects.new().insert(Effects.new())
-     * check(empty.isPlain())
+     * import anstyle.Effects
      *
-     * val bold = Effects.new().insert(Effects.BOLD)
-     * check(bold.contains(Effects.BOLD))
+     * val effects = Effects.new().insert(Effects.new())
+     * check(effects.isPlain())
+     * val effects1 = Effects.new().insert(Effects.BOLD)
+     * check(effects1.contains(Effects.BOLD))
      * ```
      */
-    fun insert(other: Effects): Effects = Effects((bits.toInt() or other.bits.toInt()).toUShort())
-
-    /**
-     * Combine `this` with [other] using bitwise OR.
-     *
-     * # Examples
-     *
-     * ```kotlin
-     * val effects = Effects.BOLD.bitor(Effects.UNDERLINE)
-     * check(effects.toString() == "Effects(BOLD | UNDERLINE)")
-     * ```
-     */
-    fun bitor(other: Effects): Effects = insert(other)
-
-    /**
-     * Combine [other] into `this` in place using bitwise OR.
-     *
-     * # Examples
-     *
-     * ```kotlin
-     * val effects = Effects.BOLD
-     * effects.bitorAssign(Effects.UNDERLINE)
-     * check(effects.toString() == "Effects(BOLD | UNDERLINE)")
-     * ```
-     */
-    fun bitorAssign(other: Effects): Effects {
-        this.bits = (this.bits.toInt() or other.bits.toInt()).toUShort()
-        return this
+    public open fun insert(other: Effects): Effects {
+        val selfMut = this.clone()
+        selfMut.value = selfMut.value or other.value
+        return selfMut
     }
 
     /**
-     * Removes the specified effects.
+     * Removes the specified effects in-place.
      *
      * # Examples
      *
      * ```kotlin
+     * import anstyle.Effects
+     *
      * val effects = (Effects.BOLD or Effects.UNDERLINE).remove(Effects.BOLD)
      * check(!effects.contains(Effects.BOLD))
      * check(effects.contains(Effects.UNDERLINE))
      * ```
      */
-    fun remove(other: Effects): Effects = Effects((bits.toInt() and other.bits.toInt().inv()).toUShort())
-
-    /**
-     * Subtract [other] effects from `this`.
-     *
-     * # Examples
-     *
-     * ```kotlin
-     * val effects = (Effects.BOLD or Effects.UNDERLINE) - Effects.BOLD
-     * check(effects.toString() == "Effects(UNDERLINE)")
-     * ```
-     */
-    fun sub(other: Effects): Effects = remove(other)
-
-    /**
-     * Remove [other] effects from `this` in place.
-     *
-     * # Examples
-     *
-     * ```kotlin
-     * val effects = Effects.BOLD or Effects.UNDERLINE
-     * effects.subAssign(Effects.BOLD)
-     * check(effects.toString() == "Effects(UNDERLINE)")
-     * ```
-     */
-    fun subAssign(other: Effects): Effects {
-        this.bits = (this.bits.toInt() and other.bits.toInt().inv()).toUShort()
-        return this
+    public open fun remove(other: Effects): Effects {
+        val selfMut = this.clone()
+        selfMut.value = selfMut.value and other.value.inv()
+        return selfMut
     }
 
     /**
-     * Reset all effects.
-     *
-     * # Examples
-     *
+     * Reset all effects in-place
      * ```kotlin
+     * import anstyle.Effects
+     *
      * val effects = (Effects.BOLD or Effects.UNDERLINE).clear()
      * check(!effects.contains(Effects.BOLD))
      * check(!effects.contains(Effects.UNDERLINE))
      * ```
      */
-    fun clear(): Effects = PLAIN
+    public open fun clear(): Effects = Effects.new()
 
     /**
      * Enable or disable the specified effects depending on the passed value.
@@ -225,182 +137,446 @@ data class Effects(
      * # Examples
      *
      * ```kotlin
+     * import anstyle.Effects
+     *
      * val effects = Effects.new().set(Effects.BOLD, true)
      * check(effects.contains(Effects.BOLD))
      * ```
      */
-    fun set(other: Effects, enable: Boolean): Effects =
-        if (enable) insert(other) else remove(other)
+    public open fun set(other: Effects, enable: Boolean): Effects =
+        if (enable) {
+            this.insert(other)
+        } else {
+            this.remove(other)
+        }
 
     /**
      * Iterate over enabled effects
      */
-    fun iter(): EffectIter = EffectIter(index = 0, effects = Effects(bits))
+    public open fun iter(): EffectIter = EffectIter(index = 0, effects = this)
 
     /**
      * Iterate over enabled effect indices
      */
-    internal fun indexIter(): EffectIndexIter = EffectIndexIter(index = 0, effects = Effects(bits))
+    public open fun indexIter(): EffectIndexIter = EffectIndexIter(index = 0, effects = this)
 
     /**
      * Render the ANSI code
      */
-    fun render(): Displayable = EffectsDisplay(Effects(bits))
+    public open fun render(): Any = EffectsDisplay(this)
+
+    public open fun writeTo(write: Write<*>): Result<Unit, Error> {
+        for (index in this.indexIter()) {
+            when (val tryResult = write.writeAll((METADATA[index].escape).encodeToByteArray().map { it.toUByte() })) {
+                is Result.Ok<*, *> -> tryResult.okValue()
+                is Result.Err<*, *> -> return Result.Err<Unit, Error>(tryResult.errValue())
+            }
+        }
+        return Result.Ok<Unit, Error>(Unit)
+    }
 
     /**
-     * Debug format for [Effects], emitting `Effects(EFFECT1 | EFFECT2)` or `Effects()`.
-     *
      * # Examples
      *
      * ```kotlin
-     * val plain = Effects.new()
-     * check(plain.toString() == "Effects()")
+     * import anstyle.Effects
+     * import io.github.kotlinmania.rustlang.alloc.string.RustAllocString
      *
-     * val combined = Effects.BOLD or Effects.UNDERLINE
-     * check(combined.toString() == "Effects(BOLD | UNDERLINE)")
+     * val effects = Effects.new()
+     * check(RustAllocString.from("$effects") == "Effects()")
+     * val effects1 = Effects.BOLD or Effects.UNDERLINE
+     * check(RustAllocString.from("$effects1") == "Effects(BOLD | UNDERLINE)")
      * ```
      */
-    fun fmt(appendable: Appendable): Appendable {
-        appendable.append("Effects(")
-        var first = true
-        for (index in indexIter()) {
-            if (!first) appendable.append(" | ")
-            first = false
-            appendable.append(METADATA[index].name)
+    public open fun fmt(f: StringBuilder): Result<Unit, io.github.kotlinmania.rustlang.core.fmt.Error> {
+        f.append("Effects(")
+        for ((i, index) in this.indexIter().mapIndexed { index, item -> Pair(index, item) }) {
+            if (i != 0) {
+                f.append(" | ")
+            }
+            f.append("${METADATA[index].name}")
         }
-        appendable.append(")")
-        return appendable
+        f.append(")")
+        return Result.Ok<Unit, io.github.kotlinmania.rustlang.core.fmt.Error>(Unit)
     }
 
-    fun fmtDebug(out: StringBuilder) {
-        fmt(out)
-    }
+    /**
+     * # Examples
+     *
+     * ```kotlin
+     * import anstyle.Effects
+     * import io.github.kotlinmania.rustlang.alloc.string.RustAllocString
+     *
+     * val effects = Effects.BOLD or Effects.UNDERLINE
+     * check(RustAllocString.from("$effects") == "Effects(BOLD | UNDERLINE)")
+     * ```
+     */
+    public override fun bitor(rhs: Effects): Effects = this.insert(rhs)
 
-    fun debugString(): String = buildString { fmt(this) }
-
-    internal fun writeTo(appendable: Appendable): Appendable {
-        for (index in indexIter()) {
-            appendable.append(METADATA[index].escape)
+    /**
+     * # Examples
+     *
+     * ```kotlin
+     * import anstyle.Effects
+     * import io.github.kotlinmania.rustlang.alloc.string.RustAllocString
+     *
+     * var effects = Effects.BOLD
+     * effects = effects or Effects.UNDERLINE
+     * check(RustAllocString.from("$effects") == "Effects(BOLD | UNDERLINE)")
+     * ```
+     */
+    public override fun bitorAssign(rhs: Effects) {
+        run {
+            val nextSelf = this.insert(rhs)
+            this.value = nextSelf.value
         }
-        return appendable
     }
 
-    override fun toString(): String = buildString { fmt(this) }
+    /**
+     * # Examples
+     *
+     * ```kotlin
+     * import anstyle.Effects
+     * import io.github.kotlinmania.rustlang.alloc.string.RustAllocString
+     *
+     * val effects = (Effects.BOLD or Effects.UNDERLINE) - Effects.BOLD
+     * check(RustAllocString.from("$effects") == "Effects(UNDERLINE)")
+     * ```
+     */
+    public override fun sub(rhs: Effects): Effects = this.remove(rhs)
+
+    /**
+     * # Examples
+     *
+     * ```kotlin
+     * import anstyle.Effects
+     * import io.github.kotlinmania.rustlang.alloc.string.RustAllocString
+     *
+     * var effects = Effects.BOLD or Effects.UNDERLINE
+     * effects -= Effects.BOLD
+     * check(RustAllocString.from("$effects") == "Effects(UNDERLINE)")
+     * ```
+     */
+    public override fun subAssign(rhs: Effects) {
+        run {
+            val nextSelf = this.remove(rhs)
+            this.value = nextSelf.value
+        }
+    }
+
+    public override operator fun minus(rhs: Effects): Effects = this.sub(rhs)
+
+    public companion object {
+        public val TYPE_LAYOUT: StructTypeLayout<Effects> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "Effects",
+                    fields =
+                        listOf(
+                            FieldSpec("value", 2L, 2L),
+                        ),
+                    repr = ReprKind.RUST,
+                ),
+                { addr ->
+                    Effects(
+                        (PrimitiveLayouts.U16).readNative(addr),
+                    )
+                },
+                { addr, value ->
+                    (PrimitiveLayouts.U16).writeNative(addr, value.value)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<Effects> = TYPE_LAYOUT
+
+        public fun default(): Effects = Effects(0u)
+
+        /**
+         * No [Effects] applied
+         */
+        public val PLAIN: Effects
+            get() = Effects(0u.toUShort())
+
+        public val BOLD: Effects
+            get() = Effects(((1u.toUShort()).toUInt() shl 0).toUShort())
+
+        public val DIMMED: Effects
+            get() = Effects(((1u.toUShort()).toUInt() shl 1).toUShort())
+
+        /**
+         * Not widely supported. Sometimes treated as inverse or blink
+         */
+        public val ITALIC: Effects
+            get() = Effects(((1u.toUShort()).toUInt() shl 2).toUShort())
+
+        /**
+         * Style extensions exist for Kitty, VTE, mintty and iTerm2.
+         */
+        public val UNDERLINE: Effects
+            get() = Effects(((1u.toUShort()).toUInt() shl 3).toUShort())
+
+        public val DOUBLE_UNDERLINE: Effects
+            get() = Effects(((1u.toUShort()).toUInt() shl 4).toUShort())
+
+        public val CURLY_UNDERLINE: Effects
+            get() = Effects(((1u.toUShort()).toUInt() shl 5).toUShort())
+
+        public val DOTTED_UNDERLINE: Effects
+            get() = Effects(((1u.toUShort()).toUInt() shl 6).toUShort())
+
+        public val DASHED_UNDERLINE: Effects
+            get() = Effects(((1u.toUShort()).toUInt() shl 7).toUShort())
+
+        public val BLINK: Effects
+            get() = Effects(((1u.toUShort()).toUInt() shl 8).toUShort())
+
+        /**
+         * Swap foreground and background colors; inconsistent emulation
+         */
+        public val INVERT: Effects
+            get() = Effects(((1u.toUShort()).toUInt() shl 9).toUShort())
+
+        public val HIDDEN: Effects
+            get() = Effects(((1u.toUShort()).toUInt() shl 10).toUShort())
+
+        /**
+         *  Characters legible but marked as if for deletion. Not supported in Terminal.app
+         */
+        public val STRIKETHROUGH: Effects
+            get() = Effects(((1u.toUShort()).toUInt() shl 11).toUShort())
+
+        /**
+         * No effects enabled
+         *
+         * # Examples
+         *
+         * ```kotlin
+         * import anstyle.Effects
+         *
+         * val effects = Effects.new()
+         * ```
+         */
+        public fun new(): Effects = Effects.PLAIN
+    }
 }
 
-/**
- * Combine two [Effects] sets using bitwise OR.
- */
-infix fun Effects.or(other: Effects): Effects = this.insert(other)
+public open class Metadata(
+    public var name: String,
+    public var escape: String,
+) {
+    public companion object
+}
 
-/**
- * Remove [other] effects from `this`.
- */
-operator fun Effects.minus(other: Effects): Effects = this.remove(other)
-
-internal data class Metadata(
-    val name: String,
-    val escape: String,
-)
-
-internal val METADATA: Array<Metadata> =
-    arrayOf(
-        Metadata(name = "BOLD", escape = escape("1")),
-        Metadata(name = "DIMMED", escape = escape("2")),
-        Metadata(name = "ITALIC", escape = escape("3")),
-        Metadata(name = "UNDERLINE", escape = escape("4")),
-        Metadata(name = "DOUBLE_UNDERLINE", escape = escape("21")),
-        Metadata(name = "CURLY_UNDERLINE", escape = escape("4:3")),
-        Metadata(name = "DOTTED_UNDERLINE", escape = escape("4:4")),
-        Metadata(name = "DASHED_UNDERLINE", escape = escape("4:5")),
-        Metadata(name = "BLINK", escape = escape("5")),
-        Metadata(name = "INVERT", escape = escape("7")),
-        Metadata(name = "HIDDEN", escape = escape("8")),
-        Metadata(name = "STRIKETHROUGH", escape = escape("9")),
+public val METADATA: List<Metadata> =
+    listOf(
+        Metadata(name = "BOLD", escape = "\u001b[1m"),
+        Metadata(name = "DIMMED", escape = "\u001b[2m"),
+        Metadata(name = "ITALIC", escape = "\u001b[3m"),
+        Metadata(name = "UNDERLINE", escape = "\u001b[4m"),
+        Metadata(name = "DOUBLE_UNDERLINE", escape = "\u001b[21m"),
+        Metadata(name = "CURLY_UNDERLINE", escape = "\u001b[4:3m"),
+        Metadata(name = "DOTTED_UNDERLINE", escape = "\u001b[4:4m"),
+        Metadata(name = "DASHED_UNDERLINE", escape = "\u001b[4:5m"),
+        Metadata(name = "BLINK", escape = "\u001b[5m"),
+        Metadata(name = "INVERT", escape = "\u001b[7m"),
+        Metadata(name = "HIDDEN", escape = "\u001b[8m"),
+        Metadata(name = "STRIKETHROUGH", escape = "\u001b[9m"),
     )
 
-internal class EffectsDisplay(
-    effects: Effects,
-) : Displayable {
-    private val effects: Effects = Effects(effects.bits)
-
-    fun clone(): EffectsDisplay = EffectsDisplay(effects)
-
-    fun fmt(appendable: Appendable): Appendable = formatTo(appendable)
-
-    override fun formatTo(appendable: Appendable): Appendable {
-        for (index in effects.indexIter()) {
-            appendable.append(METADATA[index].escape)
+public open class EffectsDisplay(
+    public var value: Effects,
+) {
+    public var field0: Effects
+        get() = value
+        set(v) {
+            value = v
         }
-        return appendable
+
+    public open fun clone(): EffectsDisplay = EffectsDisplay(value)
+
+    public open fun fmt(f: StringBuilder): Result<Unit, io.github.kotlinmania.rustlang.core.fmt.Error> {
+        for (index in this.value.indexIter()) {
+            f.append(METADATA[index].escape)
+        }
+        return Result.Ok<Unit, io.github.kotlinmania.rustlang.core.fmt.Error>(Unit)
     }
 
-    override fun toString(): String = buildString { formatTo(this) }
+    override fun toString(): String = StringBuilder().also { this.fmt(it) }.toString()
+
+    public companion object {
+        public val TYPE_LAYOUT: StructTypeLayout<EffectsDisplay> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "EffectsDisplay",
+                    fields =
+                        listOf(
+                            FieldSpec("value", 2L, 2L),
+                        ),
+                    repr = ReprKind.RUST,
+                ),
+                { addr ->
+                    EffectsDisplay(
+                        (Effects.typeLayout()).readNative(addr),
+                    )
+                },
+                { addr, value ->
+                    (Effects.typeLayout()).writeNative(addr, value.value)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<EffectsDisplay> = TYPE_LAYOUT
+
+        public fun default(): EffectsDisplay = EffectsDisplay(Effects.default())
+    }
 }
 
 /**
  * Enumerate each enabled value in [Effects]
  */
-class EffectIter(
-    private var index: Int,
-    effects: Effects,
-) : Iterator<Effects> {
-    private val effects: Effects = Effects(effects.bits)
-
-    fun clone(): EffectIter = EffectIter(index = index, effects = Effects(effects.bits))
-
-    override fun hasNext(): Boolean {
-        while (index < METADATA.size) {
-            val effect = Effects((1 shl index).toUShort())
-            if (effects.contains(effect)) {
-                return true
+public open class EffectIter(
+    public var index: Int,
+    public var effects: Effects,
+) : Iterable<Effects> {
+    override fun iterator(): Iterator<Effects> =
+        object : AbstractIterator<Effects>() {
+            override fun computeNext() {
+                when (val v = this@EffectIter.next()) {
+                    null -> done()
+                    else -> setNext(v)
+                }
             }
-            index++
         }
-        return false
+
+    public open fun sizeHint(): Pair<Int, Int?> = Pair(0, null)
+
+    public open fun clone(): EffectIter = EffectIter(index, effects)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is EffectIter) return false
+        if (this.index != other.index) return false
+        if (this.effects != other.effects) return false
+        return true
     }
 
-    override fun next(): Effects {
-        while (index < METADATA.size) {
-            val currentIndex = index
-            index++
-            val effect = Effects((1 shl currentIndex).toUShort())
-            if (effects.contains(effect)) {
+    override fun hashCode(): Int {
+        var result = this.index.hashCode()
+        result = 31 * result + this.effects.hashCode()
+        return result
+    }
+
+    override fun toString(): String = "EffectIter(index=$index, effects=$effects)"
+
+    public open fun next(): Effects? {
+        while (this.index < METADATA.size) {
+            val index = this.index
+            this.index += 1
+            val effect = Effects(((1u.toUShort()).toUInt() shl index).toUShort())
+            if (this.effects.contains(effect)) {
                 return effect
             }
         }
-        throw NoSuchElementException()
+        return null
+    }
+
+    public companion object {
+        public val TYPE_LAYOUT: StructTypeLayout<EffectIter> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "EffectIter",
+                    fields =
+                        listOf(
+                            FieldSpec("index", 4L, 4L),
+                            FieldSpec("effects", 2L, 2L),
+                        ),
+                    repr = ReprKind.RUST,
+                ),
+                { addr ->
+                    EffectIter(
+                        (PrimitiveLayouts.USIZE32).readNative(addr),
+                        (Effects.typeLayout()).readNative(addr + 4L),
+                    )
+                },
+                { addr, value ->
+                    (PrimitiveLayouts.USIZE32).writeNative(addr, value.index)
+                    (Effects.typeLayout()).writeNative(addr + 4L, value.effects)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<EffectIter> = TYPE_LAYOUT
     }
 }
 
-internal class EffectIndexIter(
-    private var index: Int,
-    effects: Effects,
-) : Iterator<Int> {
-    private val effects: Effects = Effects(effects.bits)
-
-    fun clone(): EffectIndexIter = EffectIndexIter(index = index, effects = Effects(effects.bits))
-
-    override fun hasNext(): Boolean {
-        while (index < METADATA.size) {
-            val effect = Effects((1 shl index).toUShort())
-            if (effects.contains(effect)) {
-                return true
+public open class EffectIndexIter(
+    public var index: Int,
+    public var effects: Effects,
+) : Iterable<Int> {
+    override fun iterator(): Iterator<Int> =
+        object : AbstractIterator<Int>() {
+            override fun computeNext() {
+                when (val v = this@EffectIndexIter.next()) {
+                    null -> done()
+                    else -> setNext(v)
+                }
             }
-            index++
         }
-        return false
+
+    public open fun sizeHint(): Pair<Int, Int?> = Pair(0, null)
+
+    public open fun clone(): EffectIndexIter = EffectIndexIter(index, effects)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is EffectIndexIter) return false
+        if (this.index != other.index) return false
+        if (this.effects != other.effects) return false
+        return true
     }
 
-    override fun next(): Int {
-        while (index < METADATA.size) {
-            val currentIndex = index
-            index++
-            val effect = Effects((1 shl currentIndex).toUShort())
-            if (effects.contains(effect)) {
-                return currentIndex
+    override fun hashCode(): Int {
+        var result = this.index.hashCode()
+        result = 31 * result + this.effects.hashCode()
+        return result
+    }
+
+    override fun toString(): String = "EffectIndexIter(index=$index, effects=$effects)"
+
+    public open fun next(): Int? {
+        while (this.index < METADATA.size) {
+            val index = this.index
+            this.index += 1
+            val effect = Effects(((1u.toUShort()).toUInt() shl index).toUShort())
+            if (this.effects.contains(effect)) {
+                return index
             }
         }
-        throw NoSuchElementException()
+        return null
+    }
+
+    public companion object {
+        public val TYPE_LAYOUT: StructTypeLayout<EffectIndexIter> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "EffectIndexIter",
+                    fields =
+                        listOf(
+                            FieldSpec("index", 4L, 4L),
+                            FieldSpec("effects", 2L, 2L),
+                        ),
+                    repr = ReprKind.RUST,
+                ),
+                { addr ->
+                    EffectIndexIter(
+                        (PrimitiveLayouts.USIZE32).readNative(addr),
+                        (Effects.typeLayout()).readNative(addr + 4L),
+                    )
+                },
+                { addr, value ->
+                    (PrimitiveLayouts.USIZE32).writeNative(addr, value.index)
+                    (Effects.typeLayout()).writeNative(addr + 4L, value.effects)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<EffectIndexIter> = TYPE_LAYOUT
     }
 }

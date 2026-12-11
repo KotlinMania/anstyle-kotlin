@@ -1,6 +1,7 @@
+// port-lint: source macros.rs
 package ai.solace.tui.anstyle
 
-/**
- * Creates an ANSI escape sequence: ESC[ + parts + m
- */
-internal fun escape(vararg parts: String): String = "\u001B[${parts.joinToString("")}m"
+private const val ESCAPE_TEMPLATE: String = "concat(\"\\x1B[\", \$(\$inner), *, \"m\")"
+
+internal fun escape(inner: String = ""): String =
+    ESCAPE_TEMPLATE.replace("\$inner", inner)

@@ -1,48 +1,56 @@
 // port-lint: source reset.rs
 package ai.solace.tui.anstyle
 
-/**
- * Interface mirroring Rust's Display trait.
- * Types implementing this can be formatted into an [Appendable].
- */
-interface Displayable {
-    /**
-     * Formats this value into the given [Appendable].
-     */
-    fun formatTo(appendable: Appendable): Appendable
-
-    /**
-     * Renders this formatted value into a [String].
-     */
-    fun renderString(): String = buildString { formatTo(this) }
-}
+import io.github.kotlinmania.rustlang.core.fmt.Error
+import io.github.kotlinmania.rustlang.core.mem.ReprKind
+import io.github.kotlinmania.rustlang.core.mem.StructLayout
+import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
+import io.github.kotlinmania.rustlang.core.result.Result
 
 /**
  * Reset terminal formatting
  */
-object Reset : Displayable, Comparable<Reset> {
-    fun clone(): Reset = this
+public open class Reset {
+    public open fun clone(): Reset = Reset()
+
+    override fun equals(other: Any?): Boolean = other is Reset
+
+    override fun hashCode(): Int = 0
 
     /**
      * Render the ANSI code
      *
-     * [Reset] also implements [Displayable] directly, so calling this method is optional.
+     * `Reset` also implements `Display` directly, so calling this method is optional.
      */
-    fun render(): Displayable = this
+    public open fun render(): Any = this
 
-    fun fmt(appendable: Appendable): Appendable = formatTo(appendable)
+    public open fun fmt(f: StringBuilder): Result<Unit, Error> =
+        run {
+            f.append(RESET)
+            Result.Ok<Unit, Error>(Unit)
+        }
 
-    fun fmtDebug(out: StringBuilder) {
-        out.append("Reset")
+    override fun toString(): String = StringBuilder().also { this.fmt(it) }.toString()
+
+    public companion object {
+        public val TYPE_LAYOUT: StructTypeLayout<Reset> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "Reset",
+                    fields = emptyList(),
+                    repr = ReprKind.RUST,
+                ),
+                { addr ->
+                    Reset()
+                },
+                { addr, value ->
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<Reset> = TYPE_LAYOUT
+
+        public fun default(): Reset = Reset()
     }
-
-    fun debugString(): String = buildString { fmtDebug(this) }
-
-    override fun formatTo(appendable: Appendable): Appendable = appendable.append(RESET)
-
-    override fun toString(): String = RESET
-
-    override fun compareTo(other: Reset): Int = 0
 }
 
-internal const val RESET: String = "\u001B[0m"
+public val RESET: String = "\u001b[0m"

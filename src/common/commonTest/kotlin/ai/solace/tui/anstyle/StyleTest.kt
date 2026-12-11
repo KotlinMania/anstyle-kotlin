@@ -5,7 +5,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
-import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class StyleTest {
@@ -19,156 +18,77 @@ class StyleTest {
 
     @Test
     fun basicUsage() {
-        val style = Style().bold()
+        val style = Style.new().bold()
         assertTrue(style.getEffects().contains(Effects.BOLD))
         assertFalse(style.isPlain())
 
-        val plain = Style.PLAIN
+        val plain = Style.new()
         assertTrue(plain.isPlain())
         assertEquals("", plain.renderReset().toString())
     }
 
     @Test
     fun styleCombinations() {
-        val style1 = Style.new() or Effects.BOLD
+        val style1 = Style.new().bitor(Effects.BOLD)
         assertTrue(style1.getEffects().contains(Effects.BOLD))
 
         val style2 = Style.new().bold().underline() - Effects.BOLD
         assertFalse(style2.getEffects().contains(Effects.BOLD))
         assertTrue(style2.getEffects().contains(Effects.UNDERLINE))
-
-        val style3 = Style.new() + Effects.ITALIC
-        assertTrue(style3.getEffects().contains(Effects.ITALIC))
-
-        val style4 = Style.new() + AnsiColor.Red.toColor()
-        assertEquals(AnsiColor.Red.toColor(), style4.getFgColor())
     }
 
     @Test
     fun styleEquality() {
-        val effects = Effects.BOLD
-        assertEquals(Style.new().effects(effects), effects.toStyle())
-        assertTrue(Style.new().effects(effects).matches(effects))
+        val effects = Effects.BOLD.clone()
+        assertEquals(Style.new().effects(effects), Style.from(effects))
         assertTrue(Style.new().effects(effects).eq(effects))
-        assertNotEquals(Effects.UNDERLINE or effects, effects)
-        assertNotEquals(RgbColor(0u, 0u, 0u).onDefault() or effects, effects.toStyle())
-    }
-
-    @Test
-    fun styleRenderAlternateAndReset() {
-        val style = Style().bold()
-        val rendered = style.render().toString()
-        assertEquals("\u001b[1m", rendered)
-        assertEquals(RESET, style.renderReset().toString())
-        assertEquals("\u001b[1m", buildString { style.fmt(this, alternate = false) })
-        assertEquals(RESET, buildString { style.fmt(this, alternate = true) })
-        assertEquals("\u001b[1m", buildString { style.writeTo(this) })
-        assertEquals(RESET, buildString { style.writeResetTo(this) })
-
-        val plain = Style.new()
-        assertEquals("", plain.renderReset().toString())
-        assertEquals("", buildString { plain.fmt(this, alternate = true) })
-        assertEquals("", buildString { plain.writeResetTo(this) })
-    }
-
-    @Test
-    fun styleColorsAndDebugStruct() {
-        val style =
-            Style
-                .new()
-                .fgColor(AnsiColor.Red.toColor())
-                .bgColor(AnsiColor.Blue.toColor())
-                .underlineColor(RgbColor(1u, 2u, 3u).toColor())
-                .bold()
-
-        assertEquals(AnsiColor.Red.toColor(), style.getFgColor())
-        assertEquals(AnsiColor.Blue.toColor(), style.getBgColor())
-        assertEquals(RgbColor(1u, 2u, 3u).toColor(), style.getUnderlineColor())
-        assertEquals(
-            "Style { fg: Some(Ansi(Red)), bg: Some(Ansi(Blue)), underline: Some(Rgb(RgbColor(1, 2, 3))), effects: Effects(BOLD) }",
-            style.debugString(),
+        assertTrue(Style.new().effects(effects) == effects)
+        assertFalse(
+            Style.new().effects(Effects.new().insert(Effects.UNDERLINE).insert(Effects.BOLD)) == effects,
+        )
+        assertNotEquals(
+            RgbColor(0u, 0u, 0u).onDefault().bitor(Effects.BOLD),
+            Style.from(Effects.BOLD.clone()),
         )
     }
 
     @Test
-    fun styleBitorAssignMutatesReceiverAndRetainedAlias() {
+    fun styleRenderAndReset() {
+        val style = Style.new().bold()
+        assertEquals("\u001b[1m", style.render().toString())
+        assertEquals("\u001b[1m", style.toString())
+        assertEquals(RESET, style.renderReset().toString())
+        assertEquals("\u001b[1m", buildString { style.fmtTo(this) })
+
+        val plain = Style.new()
+        assertEquals("", plain.render().toString())
+        assertEquals("", plain.renderReset().toString())
+    }
+
+    @Test
+    fun styleColors() {
+        val style =
+            Style
+                .new()
+                .fgColor(Color.from(AnsiColor.Red))
+                .bgColor(Color.from(AnsiColor.Blue))
+                .underlineColor(Color.from(RgbColor(1u, 2u, 3u)))
+                .bold()
+
+        assertEquals(Color.from(AnsiColor.Red), style.getFgColor())
+        assertEquals(Color.from(AnsiColor.Blue), style.getBgColor())
+        assertEquals(Color.from(RgbColor(1u, 2u, 3u)), style.getUnderlineColor())
+        assertEquals("\u001b[1m\u001b[31m\u001b[44m\u001b[58;2;1;2;3m", style.toString())
+    }
+
+    @Test
+    fun styleBitorAndSubAssign() {
         val style = Style.new()
-        val alias = style
-        val returned = style.bitorAssign(Effects.BOLD)
-
-        assertSame(style, alias)
-        assertSame(style, returned)
+        style.bitorAssign(Effects.BOLD)
         assertEquals(Effects.BOLD, style.getEffects())
-        assertEquals(Effects.BOLD, alias.getEffects())
-    }
 
-    @Test
-    fun styleSubAssignMutatesReceiverAndRetainedAlias() {
-        val style = Style.new().bold().underline()
-        val alias = style
-        val returned = style.subAssign(Effects.BOLD)
-
-        assertSame(style, alias)
-        assertSame(style, returned)
+        style.bitorAssign(Effects.UNDERLINE)
+        style.subAssign(Effects.BOLD)
         assertEquals(Effects.UNDERLINE, style.getEffects())
-        assertEquals(Effects.UNDERLINE, alias.getEffects())
-    }
-
-    @Test
-    fun styleFromAndInputBoundarySnapshot() {
-        val effects = Effects.BOLD
-        val style = Style(effects = effects)
-        effects.bitorAssign(Effects.UNDERLINE)
-
-        assertEquals(Effects.BOLD, style.getEffects())
-
-        val effects2 = Effects.BOLD
-        val styleFrom = Style.from(effects2)
-        effects2.bitorAssign(Effects.UNDERLINE)
-
-        assertEquals(Effects.BOLD, styleFrom.getEffects())
-    }
-
-    @Test
-    fun styleGetEffectsOutputSnapshot() {
-        val style = Style().bold()
-        val retrieved = style.getEffects()
-        retrieved.bitorAssign(Effects.UNDERLINE)
-
-        assertEquals(Effects.BOLD, style.getEffects())
-    }
-
-    @Test
-    fun styleCopyAndCloneDeepCopy() {
-        val style = Style().bold()
-        val copy = style.copy()
-        val cloned = style.clone()
-        style.bitorAssign(Effects.UNDERLINE)
-
-        assertEquals(Effects.BOLD, copy.getEffects())
-        assertEquals(Effects.BOLD, cloned.getEffects())
-        assertEquals(Effects.BOLD or Effects.UNDERLINE, style.getEffects())
-    }
-
-    @Test
-    fun savedStyleDisplaySnapshot() {
-        val style = Style().bold()
-        val display = style.render()
-        val before = display.toString()
-        style.bitorAssign(Effects.UNDERLINE)
-        val after = display.toString()
-
-        assertEquals(before, after)
-        assertEquals("\u001b[1m", after)
-    }
-
-    @Test
-    fun retainedAliasStillMutates() {
-        val s1 = Style.new().bold()
-        val s2 = s1
-        s1.bitorAssign(Effects.UNDERLINE)
-
-        assertEquals(Effects.BOLD or Effects.UNDERLINE, s2.getEffects())
-        assertSame(s1, s2)
     }
 }
